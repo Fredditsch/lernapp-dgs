@@ -1,6 +1,6 @@
 // Offline-Betrieb des Gebärden-Wörterbuchs (schueler-App). Erzeugt von baue_woerterbuch_github.py – nicht von Hand ändern.
-  const CACHE = "woerterbuch-a08d7a13e5";
-  const FILES = ["./", "./index.html", "./datenschutz.html", "./jszip.min.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png", "./schriften/bricolage-grotesque-latin-opsz-normal.woff2", "./schriften/atkinson-hyperlegible-next-latin-wght-normal.woff2", "./schriften/OFL.txt", "./daten/saetze.json"];
+  const CACHE = "woerterbuch-08dbfd6c38";
+  const FILES = ["./", "./index.html", "./datenschutz.html", "./jszip.min.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png", "./schriften/bricolage-grotesque-latin-opsz-normal.woff2", "./schriften/atkinson-hyperlegible-next-latin-wght-normal.woff2", "./schriften/OFL.txt", "./daten/saetze.json", "./daten/mathe.json"];
   self.addEventListener("install", e => {
     // cache: "reload" – nicht aus dem HTTP-Cache des Browsers füllen (sonst kann eine alte index.html in den neuen Cache geraten)
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));

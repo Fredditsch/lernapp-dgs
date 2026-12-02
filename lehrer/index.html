@@ -645,6 +645,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .zanzeige.rfeld:not(.an):not(.ja):not(.nein){border-color:var(--c-randaus);box-shadow:none}
 .zanzeige.rfeld.an{border-color:var(--mathe);box-shadow:0 0 0 4px var(--mathe)}
 .zanzeige.rfeld.an.leer{border-color:var(--c-rot);box-shadow:0 0 0 4px var(--c-rot)}
+.zanzeige.rfeld.leer:not(.an){border-color:var(--c-rot)!important}
 .zanzeige.rfeld .sym{position:static;display:inline-block;vertical-align:middle;margin-left:.1em}
 .zanzeige.rfeld.ja{color:var(--c-richtig)}.zanzeige.rfeld.nein{color:var(--c-rot)}
 .zanzeige .sym,.schriftlich .erg .sym{position:absolute;top:0;bottom:0;margin:auto 0;width:.8em;height:.8em}   /* senkrecht mittig ohne transform (Rundung) */
@@ -687,9 +688,62 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
   .testwahl.spiel .sp > .einst{grid-column:auto}
   .testwahl.spiel .sp > .einst.bereich,.testwahl.spiel .sp > .einst.darst{grid-column:2}
   .testwahl.spiel .sp > .einst.bereich.hoch{grid-row:span 2}
-  .testwahl.spiel .testliste{grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(300 * var(--u))}
-  .testwahl.spiel > .sp + .einst .testliste{grid-template-columns:repeat(2,minmax(0,1fr))}   /* halb breiter Kasten (neben Stufe/Richtung): lange Wörter passen */
+  .testwahl.spiel:has(.hoch){grid-template-rows:auto 1fr}   /* Einmaleins: die Höhe von „Bereich“ nicht auf „Rechenart“ verteilen (Lücke) */
+  .testwahl.spiel .testliste{grid-auto-flow:column;grid-template-rows:repeat(var(--z3),auto);grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(300 * var(--u))}
+  .testwahl.spiel > .sp + .einst .testliste{grid-template-rows:repeat(var(--z2),auto);grid-template-columns:repeat(2,minmax(0,1fr))}   /* halb breiter Kasten (neben Stufe/Richtung): lange Wörter passen */
   .testwahl.spiel > .sp + .einst{grid-column:auto}
+}
+/* Schriftlich rechnen (Sammel-Bau 3): Karogitter wie im Heft */
+.schwrap{display:grid;gap:14px;justify-items:center}
+.schfl{--k:clamp(40px,14vw,64px);transform:none;min-height:0;padding:calc(var(--k) * .25);width:fit-content;gap:calc(var(--k) * .15)}
+.schfl.ja{border-color:var(--c-richtig)}
+.schwaag{font-family:var(--font-display);font-weight:700;font-size:calc(var(--k) * .6);line-height:1.1}
+.sch{--karo:var(--t-blau);font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--karo)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sch{--karo:#445C72}}
+:root[data-theme="dark"] .sch{--karo:#445C72}
+.schz{display:grid;grid-template-columns:repeat(4,var(--k))}
+.schk{position:relative;height:var(--k);border:1px solid var(--karo);display:flex;align-items:center;justify-content:center;font-size:calc(var(--k) * .62);line-height:1}
+.schz.kopf .schk{height:calc(var(--k) * .5);font-size:calc(var(--k) * .34);color:var(--c-leise)}
+.schz.oben .schk{height:calc(var(--k) * .7);font-size:calc(var(--k) * .46)}
+.schz.ueb .schk{height:calc(var(--k) * .7);font-size:calc(var(--k) * .42)}
+.schz.erg{border-radius:0;border-top:4px solid var(--c-tinte)}
+.ziff{display:flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:1}
+.schf{all:unset;box-sizing:border-box;position:absolute;inset:2px;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;border-radius:8px;border:1px dashed var(--c-randaus);color:var(--c-tinte);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.schf:disabled{cursor:default}
+.schf-i:disabled{pointer-events:none}
+.schf.voll{border-color:transparent}
+.schf.ja{color:var(--c-richtig)}.schf.loes{color:var(--mathe);text-decoration:underline}
+.schf.nein{border:2px solid var(--c-rot);color:var(--c-rot);background:var(--warn-soft)}
+.schf.an{border:2px solid var(--mathe);box-shadow:inset 0 0 0 2px var(--mathe);background:var(--c-karte)}
+.schf.an.nein{border-color:var(--c-rot);box-shadow:inset 0 0 0 2px var(--c-rot)}
+.schf:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.schf.wo-a{inset:2px auto auto 1px;width:calc(var(--k) * .27);height:calc(var(--k) * .5);font-size:calc(var(--k) * .42);z-index:1}
+.schf.wo-n{inset:2px auto 2px 2px;width:calc(var(--k) * .3 - 3px)}
+.schf.wo-n:not([hidden]) + .schf-n{left:calc(var(--k) * .3);right:calc(var(--k) * .3)}   /* die neue Zahl bleibt mittig über dem Kästchen */
+/* Tippflächen: „Eins oben“ über die ganze Ziffer darunter (Stufe 8: Ziffer ist selbst antippbar, dort nur etwas größer) */
+.schk .wo-a::after{content:"";position:absolute;inset:-4px calc(var(--k) * -.19) -4px -1px}   /* links nur bis zum eigenen Kästchen, nie über die Nachbarspalte */
+.schk:has(.ziff) .wo-a::after{inset:-2px calc(var(--k) * -.7) calc(var(--k) * -.46) -2px}
+.schk .wo-n{z-index:2}.schf.wo-n:not([hidden]) + .schf-n{z-index:1}
+.schk .wo-n::after{content:"";position:absolute;inset:-6px calc(var(--k) * -.19) -4px -2px}
+.schf.wo-n.voll:has(+ .schf-n.voll){left:calc(50% - var(--k) * .3);width:calc(var(--k) * .3)}   /* zweistellig („11“): beide Ziffern als Paar mittig */
+.schf.wo-n.voll:not([hidden]) + .schf-n.voll{left:50%;right:calc(50% - var(--k) * .3)}
+.schk .wo-n.voll:has(+ .schf-n.voll)::after{right:0;left:calc(var(--k) * -.18)}
+.schf.wo-n:not([hidden]) + .schf-n::after{content:"";position:absolute;inset:-2px calc(var(--k) * -.36) -2px 0}
+.schf.wo-n.voll:not([hidden]) + .schf-n.voll::after{right:calc(var(--k) * -.2)}
+/* Strich von links unten nach rechts oben, nur über der Ziffer: die kleine Eins oben links bleibt frei */
+.durch{background:linear-gradient(to bottom right,transparent calc(50% - 1.5px),var(--c-tinte) calc(50% - 1.5px),var(--c-tinte) calc(50% + 1.5px),transparent calc(50% + 1.5px)) center/40% 84% no-repeat}
+.schf-i.durch{background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--c-tinte) calc(50% - 1px),var(--c-tinte) calc(50% + 1px),transparent calc(50% + 1px))}
+.schmeld{min-height:3.2em;display:grid;justify-items:center;align-content:center;gap:6px;text-align:center}
+.schmeld .hint{margin:0;font-size:max(17px,calc(22 * var(--u,1px)))}
+.schmeld .rueck.nein{margin-inline:auto}
+.schrechts{display:grid;gap:14px;justify-items:center}
+@media (min-width:1200px) and (pointer:fine), (min-width:1024px) and (orientation:landscape) and (pointer:coarse){
+  .testwahl.spiel.schr .einst{min-height:calc(194 * var(--u));box-sizing:border-box;align-content:start}   /* Kästen gleich hoch */
+  .schwrap{grid-template-columns:1fr 1fr;gap:calc(40 * var(--u));align-items:center}
+  .schlinks{justify-self:end}.schrechts{justify-self:start;gap:calc(18 * var(--u))}
+  .schfl{--k:calc(88 * var(--u));padding:calc(18 * var(--u))}
+  .schmeld{min-height:calc(172 * var(--u))}
+  .schmeld .rueck{font-size:calc(26 * var(--u));line-height:1.3}
 }
 </style>
 
@@ -766,7 +820,12 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 
         <div class="field" id="f-plural">
           <label class="lab" for="plural">Plural <span class="tag">optional</span></label>
-          <input type="text" id="plural" autocomplete="off" placeholder="z. B. Hunde">
+          <input type="text" id="plural" autocomplete="off" placeholder="z. B. Hunde, ohne Plural: –">
+        </div>
+
+        <div class="field" id="f-wortart">
+          <label class="lab" for="wortart">Wortart <span class="tag">optional</span></label>
+          <select id="wortart"></select>
         </div>
 
         <div class="field" id="f-gebaerde">
@@ -815,7 +874,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
       <div class="gesov" id="gesov" hidden>
       <section class="panel ges" id="gespanel" role="dialog" aria-modal="true" aria-labelledby="gestitle">
         <div class="geskopf"><h3 id="gestitle">Noch zu bearbeiten <span class="n" id="ges-n"></span></h3><button type="button" class="geszu" id="ges-zu" aria-label="Schließen" title="Schließen">×</button></div>
-        <p class="hint">Wörter ohne Gebärde – antippen, um die Gebärde anzulegen. Gilt für die gerade gewählte Sammlung.</p>
+        <p class="hint">Wörter, bei denen etwas fehlt – antippen zum Bearbeiten. Gilt für die gerade gewählte Sammlung.</p>
         <div class="gesform"><input type="text" id="ges-text" autocomplete="off" placeholder="Wörter, mit Komma getrennt" aria-label="Wörter sammeln"><button type="button" class="btn" id="ges-add">Hinzufügen</button></div>
         <div class="geswoerter" id="ges-liste"></div>
         <div><label class="btn" for="ges-csv">Liste einlesen (CSV) …<input type="file" id="ges-csv" accept=".csv,text/csv,text/plain"></label></div>
@@ -1098,6 +1157,10 @@ function formZu(){ if (st.editId){ resetForm(); renderList(); } $("formov").hidd
 $("form-zu").addEventListener("click", formZu);
 $("btn-neu").addEventListener("click", () => { if (st.editId){ resetForm(); renderList(); } formAuf(); $("formpanel").scrollTop = 0; });
 
+/* Wortart (Sammel-Bau 3, Freddy 07.11.): Werte wie in der Gesamtliste; Zusätze in Klammern („Verb (Modalverb)“) fallen beim Import weg */
+const WORTARTEN = ["Nomen","Verb","Adjektiv","Adverb","Zahlwort","Eigenname"];
+function wortartAus(t){ const k = String(t == null ? "" : t).replace(/\(.*$/, "").trim().toLowerCase(); return WORTARTEN.find(x => x.toLowerCase() === k) || ""; }
+$("wortart").innerHTML = `<option value="">–</option>` + WORTARTEN.map(x => `<option>${x}</option>`).join("");
 function parseVarianten(text, wort){
   const seen = new Set([wort.toLowerCase()]);
   return text.split(/[,;\n]/).map(s => s.trim()).filter(s => {
@@ -1132,6 +1195,7 @@ function startEdit(id){
   $("wort").value = e.wort;
   $("artikel").value = e.artikel || "";
   $("plural").value = e.plural || "";
+  $("wortart").value = wortartAus(e.wortart);
   $("varianten").value = (e.varianten || []).join(", ");
   $("erklaerung").value = e.erklaerung_text || "";
   if (!alleKat().includes(e.kategorie)){ st.eigeneKat.push(e.kategorie); }
@@ -1180,6 +1244,7 @@ $("form").addEventListener("submit", async ev => {
     wort,
     varianten: parseVarianten($("varianten").value, wort),
     plural: $("plural").value.trim().replace(/\s+/g, " "),
+    wortart: $("wortart").value,
     gebaerde: st.vids.gebaerde,
     fingeralphabet: st.vids.fingeralphabet,
     erklaerung_text: $("erklaerung").value.trim(),
@@ -1206,7 +1271,12 @@ $("form").addEventListener("submit", async ev => {
   if (alt) st.eintraege = st.eintraege.map(x => x.id === alt.id ? eintrag : x);
   else st.eintraege.push(eintrag);
   toast(alt ? `„${wort}“ geändert` : `„${wort}“ gespeichert`);
-  if (!alt) await gesEntfernen(eintrag.sammlung, [wort, st.gesWort]);  // angelegt → raus aus „Gesammelt“
+  const frueher = alt ? alt.wort : st.gesWort, inListe = k => gesListe(eintrag.sammlung).some(x => gesKey(x) === k);
+  if (frueher && gesKey(frueher) !== gesKey(wort) && (!alt || (inListe(gesKey(frueher)) && !st.eintraege.some(x => x.sammlung === eintrag.sammlung && gesKey(x.wort) === gesKey(frueher))))){   // umbenannt: in der Liste steht ab jetzt der neue Name
+    const l = gesListe(eintrag.sammlung).filter(x => gesKey(x) !== gesKey(frueher) && gesKey(x) !== gesKey(wort));
+    await gesSpeichern(eintrag.sammlung, l.concat(wort));
+  }
+  await gesAufraeumen(eintrag.sammlung);   // fertig → raus aus „noch zu bearbeiten“
   st.open = null;
   resetForm();
   renderList();
@@ -1337,7 +1407,7 @@ function wzKarte(e){
       <div class="row"><button type="button" class="btn danger solid" data-del-yes="${esc(e.id)}">Endgültig löschen</button><button type="button" class="btn ghost" data-del-no="1">Abbrechen</button></div></div>` : "";
   K.innerHTML = `<article class="card wkarte${st.editId === e.id ? " editing" : ""}" id="wkarte" aria-label="${esc(artikelWort(e))}"><div class="wk-links">
       <div class="wk-kopf"><h3 class="word">${e.artikel ? `<span class="art">${esc(e.artikel)}</span> ` : ""}${esc(e.wort)}</h3>${chips}</div>
-      ${e.plural ? `<p class="variants">Plural: <b>${esc(e.plural)}</b></p>` : ""}
+      ${e.plural || e.wortart ? `<p class="variants">${[e.plural ? `Plural: <b>${esc(e.plural)}</b>` : "", e.wortart ? `Wortart: <b>${esc(e.wortart)}</b>` : ""].filter(Boolean).join(" · ")}</p>` : ""}
       ${e.varianten && e.varianten.length ? `<p class="variants">Varianten: <b>${esc(e.varianten.join(", "))}</b></p>` : ""}
       ${confirm}
       <div class="cfoot"><button type="button" class="btn" data-edit="${esc(e.id)}">Bearbeiten</button><button type="button" class="btn ghost danger" data-del="${esc(e.id)}">Löschen</button></div>
@@ -1523,6 +1593,17 @@ async function gesEntfernen(s, woerter){
   const alt = gesListe(s), neu = alt.filter(w => !weg.has(gesKey(w)));
   if (neu.length !== alt.length) await gesSpeichern(s, neu);
 }
+/* „Noch zu bearbeiten“ (Freddy 02.12.): Ein Wort verschwindet, sobald Gebärde und Fingeralphabet da sind (Lehrer-App: Gebärde).
+   Ein Nomen ohne Plural bleibt stehen, außer als Plural steht „–“. Nomen = Wortart „Nomen“; ohne Wortart-Angabe: Wort mit Artikel. */
+function istNomen(e){ return e.wortart ? e.wortart === "Nomen" : !!e.artikel; }
+function gesFertig(e){ return !!e.gebaerde && (e.sammlung !== "schueler" || (!!e.fingeralphabet && (!istNomen(e) || !!(e.plural || "").trim()))); }
+function gesEintrag(s, w){ const k = wortKey(w), o = gesKey(w), l = st.eintraege.filter(e => e.sammlung === s); return l.find(e => wortKey(e.wort) === k) || l.find(e => gesKey(e.wort) === o) || null; }
+async function gesAufraeumen(s){
+  const alt = gesListe(s); if (!alt.length) return;
+  const fertig = new Set(st.eintraege.filter(e => e.sammlung === s && gesFertig(e)).map(e => gesKey(e.wort)));
+  const neu = alt.filter(w => !fertig.has(gesKey(w)));
+  if (neu.length !== alt.length) await gesSpeichern(s, neu);
+}
 async function gesHinzu(woerter){
   const s = st.sammlung, liste = gesListe(s).slice();
   const da = new Set(liste.map(gesKey).concat(st.eintraege.filter(e => e.sammlung === s).map(e => wortKey(e.wort))));
@@ -1542,7 +1623,7 @@ function renderGes(){
   $("ges-n").textContent = liste.length ? "· " + liste.length : "";
   $("zubearb").textContent = "noch zu bearbeiten" + (liste.length ? " · " + liste.length : "");
   $("segunter").classList.toggle("rechts", st.sammlung === "fachkraft");
-  $("ges-liste").innerHTML = liste.map(w => `<span class="gw"><button type="button" class="gw-w" data-ges="${esc(w)}" title="Gebärde anlegen">${esc(w)}</button><button type="button" class="gw-x" data-ges-del="${esc(w)}" aria-label="„${esc(w)}“ entfernen" title="Entfernen">×</button></span>`).join("");
+  $("ges-liste").innerHTML = liste.map(w => `<span class="gw"><button type="button" class="gw-w" data-ges="${esc(w)}" title="Bearbeiten">${esc(w)}</button><button type="button" class="gw-x" data-ges-del="${esc(w)}" aria-label="„${esc(w)}“ entfernen" title="Entfernen">×</button></span>`).join("");
 }
 function gesZu(){ $("gesov").hidden = true; }
 $("zubearb").addEventListener("click", () => { renderGes(); $("gesov").hidden = false; $("ges-text").focus(); });
@@ -1554,8 +1635,9 @@ $("ges-text").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preve
 $("ges-liste").addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.gesDel !== undefined){ await gesEntfernen(st.sammlung, [b.dataset.gesDel]); renderGes(); return; }
-  const w = b.dataset.ges;
+  const w = b.dataset.ges, da = gesEintrag(st.sammlung, w);
   gesZu();
+  if (da){ startEdit(da.id); return; }   // schon angelegt, aber etwas fehlt noch
   resetForm();
   st.gesWort = w;
   const m = String(w).trim().match(/^(der|die|das)\s+(.+)$/i);
@@ -1598,6 +1680,7 @@ const ARTEN = {
   artikel:  {name:"Artikel", info:"Den richtigen Artikel auswählen."},
   mathe:    {name:"Rechenart erkennen", info:"Wort oder Satz lesen, Rechenart wählen (plus, minus, mal, geteilt)."},
   rechnen:  {name:"Kopfrechnen", info:"Aufgabe rechnen, Ergebnis eintippen (bis 20, bis 100, Einmaleins)."},
+  schrift:  {name:"Schriftlich rechnen", info:"Plus und Minus Stelle für Stelle rechnen."},
   bsatz:    {name:"Blitz-Satz", info:"Satz kurz sehen, merken, aufschreiben."},
   gross:    {name:"Groß oder klein?", info:"Wörter antippen, die man groß schreibt."},
   plural:   {name:"Plural", info:"Die Mehrzahl finden."}
@@ -1641,7 +1724,7 @@ function rKandidat(B, op, eins){ // ein Zahlenpaar passend zur Stufe (ohne Über
   if (B.art === "zz2") return op === "+" ? (a => [a, zufall(10, N - 1 - a)])(zufall(10, N - 11)) : (a => [a, zufall(10, a - 10)])(zufall(20, N - 1));   // beide Zahlen zweistellig
   return op === "+" ? (a => [a, zufall(1, e9(N - a))])(zufall(1, N - 1)) : (a => [a, zufall(1, e9(a - 1))])(zufall(2, N));
 }
-function rAufgabe(bereich, op, reihen, eins){
+function rAufgabe(bereich, op, reihen, eins, beigemischt){
   const B = RBEREICH[bereich];
   if (op === "pm") op = Math.random() < .5 ? "+" : "-";
   if (op === "md") op = Math.random() < .5 ? "*" : "/";
@@ -1654,13 +1737,14 @@ function rAufgabe(bereich, op, reihen, eins){
   if (B.rest){   // Geteilt mit Rest: Teiler 2–10, Ergebnis 0–10 (0 ab und zu), Rest 0 bis Teiler − 1, Rest 0 ab und zu (~1 von 10)
     const rh = B.kern ? [2, 5, 10] : reihen && reihen.length && reihen.length < 9 ? reihen : null;
     const d = rh ? rh[zufall(0, rh.length - 1)] : zufall(2, 10), q = nullAuf ? 0 : zufall(1, 10), r = Math.random() < .1 ? 0 : zufall(1, d - 1);
-    return {id, wort:(q * d + r) + " : " + d, loesung:q, rest:r, teiler:d, rop:"/r"};
+    return {id, wort:(q * d + r) + " : " + d, loesung:q, rest:r, teiler:d, rop:"/r", kern:!!B.kern};
   }
   if (op === "*" || op === "/"){
     // Reihen (03.11.2026): y = Reihe; sind alle Reihen 2–10 gewählt, gilt das ganze Einmaleins wie bisher (1–10)
     const rh = B.kern ? [1, 2, 5, 10] : !B.zehn && reihen && reihen.length && reihen.length < 9 ? reihen : null;
     let x = nullAuf ? 0 : zufall(1, 10), y = rh ? rh[zufall(0, rh.length - 1)] : zufall(1, 10);
     if (B.zehn) y = zufall(1, 9) * 10;   // Zehner-Einmaleins: 3 · 40, 120 : 40 – nur Zehnerzahlen 10–90 (Prüfer B7)
+    if (beigemischt && op === "/" && y === 1) y = rh ? rh.filter(z => z > 1)[zufall(0, rh.filter(z => z > 1).length - 1)] : zufall(2, 10);   // beim Beimischen kein „: 1“ (Freddy 22.11.)
     if (op === "*"){ [a, b] = Math.random() < .5 ? [x, y] : [y, x]; l = a * b; }
     else { a = x * y; b = y; l = x; }
   } else if (op === "d" || op === "h"){ // Verdoppeln / Halbieren; bis 100 meist mit Übergang (Einer ≥ 5)
@@ -1684,7 +1768,7 @@ function rAufgabe(bereich, op, reihen, eins){
    die Stufe direkt davor (gleiche Rechenart). Abschaltbar. */
 const RLEICHTER = {erg10:"z10", z20o:"z10", z20m:"z20o", z20:"z20o", fv20:"z20o", z100z:"z20", z100e:"z100z", z100zz:"z100e", z100zzo:"z100zz", z100zzm:"z100zzo", z100:"z100zzo", vh100:"vh20", e1x1:"e1x1k", e1x1rk:"e1x1k", e1x1r:"e1x1", e1x1z:"e1x1"};   // mit Rest: leichter = geteilt ohne Rest   // Prüfer B2: je Stufe eine sicher leichtere
 function rLeichter(rb, op){ const l = RLEICHTER[rb]; return l && op in RBEREICH[l].ops ? l : null; }
-function rZiehen(){ const l = T.mix ? rLeichter(T.rb, T.rop) : null; return rAufgabe(l && Math.random() < .2 ? l : T.rb, T.rop, T.reihen, T.eins); }
+function rZiehen(){ const l = T.mix ? rLeichter(T.rb, T.rop) : null; const m = l && Math.random() < .2; return rAufgabe(m ? l : T.rb, T.rop, T.reihen, T.eins, m); }
 function rLoesText(e){ return e.rest !== undefined ? esc(e.wort) + " = " + e.loesung + " Rest " + e.rest : e.rop === "e" ? esc(e.wort.replace("?", e.loesung)) : esc(e.wort) + (/^D/.test(e.wort) ? " ist " : " = ") + e.loesung; }
 function rAufgaben(n){ // möglichst keine Aufgabe doppelt; reicht die Auswahl nicht (z. B. nur eine Reihe), dann nur nicht direkt hintereinander
   const r = [], schon = new Set();
@@ -1716,14 +1800,14 @@ function uArtWahlHtml(){
   return `<h3>Was möchtest du üben?</h3><div class="arten">${Object.entries(arten).map(([k, a]) => `<label class="art${T.uart === k ? " an" : ""}"><input type="radio" name="uart" value="${k}" ${T.uart === k ? "checked" : ""} ${a.an ? "" : "disabled"}><span><strong>${a.name}</strong><br><span class="hint">${a.info}</span></span></label>`).join("")}</div>`;
 }
 function bereichFarbe(){ const a = T.modus === "ueben" ? T.uart : T.art;
-  return a === "rechnen" || a === "mathe" ? "mathe" : ["blitz","falesen","artikel","bsatz","gross","plural"].includes(a) ? "deutsch" : a === "fach" ? "fachw" : "wort"; }
+  return ["rechnen","mathe","schrift"].includes(a) ? "mathe" : ["blitz","falesen","artikel","bsatz","gross","plural"].includes(a) ? "deutsch" : a === "fach" ? "fachw" : "wort"; }
 function uTitel(){ return T.uart && ARTEN[T.uart] && T.uart !== "gebaerden" ? ARTEN[T.uart].name + " üben" : "Gebärden üben"; }
 function aktArt(){ return T.phase === "rueben" || T.phase === "wueben" ? T.uart : T.art; }
 function rMax(){ return T.phase === "rueben" ? 0 : 3; } // Versuche: Test 3, Üben beliebig viele (03.11.2026)
 function rSterne(w){ return w.ok ? 3 - (w.versuche || 0) : 0; }
 function rRueck(w){
   const v = w.versuche || 0, max = rMax();
-  if (!w.wahl) return (rRest(w) ? `<p class="rueck nein" id="r-leer" aria-live="polite" ${rLeerText(w) ? "" : "hidden"}>${rLeerText(w)}</p>` : "") + (v ? `<p class="rueck nein">Leider falsch – ${max ? "noch " + (max - v) + (max - v === 1 ? " Versuch" : " Versuche") : "versuch es nochmal"}.${rRest(w) && w.restGross ? ` Der Rest muss kleiner als ${w.e.teiler} sein.` : ""}</p>`
+  if (!w.wahl) return (rRest(w) ? `<p class="hint" id="r-leer" aria-live="polite" ${rLeerText(w) ? "" : "hidden"}>${rLeerText(w)}</p>` : "") + (v ? `<p class="rueck nein">Leider falsch – ${max ? "noch " + (max - v) + (max - v === 1 ? " Versuch" : " Versuche") : "versuch es nochmal"}.${rRest(w) && w.restGross ? ` Der Rest muss kleiner als ${w.e.teiler} sein.` : ""}</p>`
     + (T.phase === "rueben" ? `<div class="hilfen"><button type="button" class="btn" data-t="rloesung">${SYM.lampe}Lösung zeigen</button></div>` : "") : "");
   if (w.gezeigt) return `<p class="rueck nein">Die Lösung: ${rLoesText(w.e)}</p>`;
   if (w.ok) return ""; // richtig: kein Text, nur „Weiter“ (Freddy 05.11.2026)
@@ -1736,10 +1820,11 @@ function matheRueck(w){ const e = w.e, ok = w.wahl === e.mathe;
 function rUnter(w){ return T.unter && (w.e.rop === "+" || w.e.rop === "-"); } // schriftliche Darstellung aktiv?
 function rRest(w){ return !!w && w.e.rest !== undefined; }   // Aufgabe mit Rest: zwei Felder (Ergebnis, Rest)
 function rName(i, v){ return (i ? "Rest" : "Ergebnis") + ": " + (v || "leer"); }   // Prüfer B N2: Bildschirmleser liest den Wert mit
-function rLeerText(w){ return w.wahl || w.leer === undefined || w.leer === null ? "" : w.leer ? "Rest eintragen (auch 0)." : "Ergebnis eintragen."; }
+function rLeerText(w){ return w.wahl || w.leer !== 0 ? "" : "Ergebnis eintragen."; }
+function rRot(w, i){ return !!(w.rot && w.rot[i]); }   // Kernaufgaben: falsches Feld nach einem Fehlversuch (Freddy 22.11.)
 function rFelder(w){
   const fertig = !!w.wahl, cls = fertig ? (w.ok ? " ja" : " nein") : "", f = w.feld || 0;
-  const k = (i, v, name) => `<button type="button" class="zanzeige rfeld${cls}${!fertig && f === i ? " an" : ""}${!fertig && w.leer === i ? " leer" : ""}" data-z="f${i}" aria-label="${rName(i, v)}" aria-pressed="${!fertig && f === i}">${esc(v || "") || "&nbsp;"}${fertig && w.ok && i === 1 ? SYM.richtig : ""}</button>`;
+  const k = (i, v, name) => `<button type="button" class="zanzeige rfeld${cls}${!fertig && f === i ? " an" : ""}${!fertig && (w.leer === i || rRot(w, i)) ? " leer" : ""}" data-z="f${i}" aria-label="${rName(i, v)}" aria-pressed="${!fertig && f === i}">${esc(v || "") || "&nbsp;"}${fertig && w.ok && i === 1 ? SYM.richtig : ""}</button>`;
   return `<div class="rfelder" aria-live="polite">${k(0, w.eingabe, "Ergebnis")}<span>Rest</span>${k(1, w.eingabe2, "Rest")}</div>`;
 }
 function zFeld(w){
@@ -1749,6 +1834,7 @@ function zFeld(w){
 }
 function zTaste(k){ // Zahlenfeld: Ziffern, Löschen, OK
   const w = T.woerter[T.i]; if (!w || w.wahl) return;
+  if (aktArt() === "schrift") return schTaste(w, k);
   if (rRest(w)) return zTasteRest(w, k);
   const s = w.eingabe || "";
   if (k === "del") w.eingabe = s.slice(0, -1);
@@ -1762,26 +1848,30 @@ function zTaste(k){ // Zahlenfeld: Ziffern, Löschen, OK
   zAnzeige(w);
 }
 /* Geteilt mit Rest: Antippen eines Feldes wählt es; Ziffern und Löschen wirken im gewählten Feld (Löschen im leeren Rest-Feld springt zurück).
-   OK mit einem leeren Feld springt dorthin; sonst zählen beide Felder zusammen als ein Versuch. */
+   OK mit leerem Ergebnis springt dorthin; ein leeres Rest-Feld zählt als 0 (Freddy 22.11.). Beide Felder zusammen sind ein Versuch.
+   Fehlversuch: Bei „Kernaufgaben“ wird nur das falsche Feld geleert und rot umrandet, sonst werden beide geleert. */
 function zTasteRest(w, k){
   const f = w.feld || 0, key = f ? "eingabe2" : "eingabe", s = w[key] || "";
   w.leer = null;   // Hinweis „… eintragen“ gilt nur bis zur nächsten Eingabe
   if (k === "f0" || k === "f1") w.feld = +k[1];
   else if (k === "del"){ if (!s && f) w.feld = 0; else w[key] = s.slice(0, -1); }
   else if (k === "ok"){ const a = w.eingabe || "", b = w.eingabe2 || "";
-    if (!a || !b){ w.feld = w.leer = a ? 1 : 0; return zAnzeige(w); }   // leeres Feld: dorthin, rot umrandet, kurzer Hinweis, kein Versuch (Prüfer B M1)
-    if (Number(a) === w.e.loesung && Number(b) === w.e.rest){ w.wahl = a + " Rest " + b; w.ok = true; autoWeiter(w); }
+    if (!a){ w.feld = w.leer = 0; return zAnzeige(w); }   // leeres Ergebnis: dorthin, kein Versuch (Prüfer B M1)
+    const okA = Number(a) === w.e.loesung, okB = Number(b) === w.e.rest;   // Number("") = 0
+    if (okA && okB){ w.eingabe2 = b || "0"; w.wahl = a + " Rest " + w.eingabe2; w.ok = true; autoWeiter(w); }
     else { w.versuche = (w.versuche || 0) + 1; w.restGross = Number(b) >= w.e.teiler; const max = rMax();
-      if (max && w.versuche >= max){ w.wahl = a + " Rest " + b; w.ok = false; } else { w.eingabe = ""; w.eingabe2 = ""; w.feld = 0; } }
+      if (max && w.versuche >= max){ w.wahl = a + " Rest " + (b || "0"); w.ok = false; }
+      else if (w.e.kern){ w.rot = [!okA, !okB]; if (!okA) w.eingabe = ""; if (!okB) w.eingabe2 = ""; w.feld = okA ? 1 : 0; }
+      else { w.eingabe = ""; w.eingabe2 = ""; w.feld = 0; } }
     renderTest(); return; }
-  else if (/^\d$/.test(k) && s.length < 3) w[key] = s === "0" ? k : s + k;
+  else if (/^\d$/.test(k) && s.length < 3){ w[key] = s === "0" ? k : s + k; if (w.rot) w.rot[f] = false; }
   else return;
   zAnzeige(w);
 }
 /* iPad (Freddy 17.11., Sammel-Bau 2): Ziffern und Löschen ändern nur die Anzeige – die Knöpfe bleiben stehen, kein Tipp geht verloren */
 function zAnzeige(w){
   if (rRest(w)){ const fs = document.querySelectorAll("#t-hilfen .rfeld"); if (fs.length !== 2){ renderTest(); return; }
-    [w.eingabe, w.eingabe2].forEach((v, i) => { fs[i].innerHTML = esc(v || "") || "&nbsp;"; fs[i].classList.toggle("an", (w.feld || 0) === i); fs[i].classList.toggle("leer", w.leer === i);
+    [w.eingabe, w.eingabe2].forEach((v, i) => { fs[i].innerHTML = esc(v || "") || "&nbsp;"; fs[i].classList.toggle("an", (w.feld || 0) === i); fs[i].classList.toggle("leer", w.leer === i || rRot(w, i));
       fs[i].setAttribute("aria-pressed", String((w.feld || 0) === i)); fs[i].setAttribute("aria-label", rName(i, v)); });
     const h = document.getElementById("r-leer"); if (h){ h.textContent = rLeerText(w); h.hidden = !h.textContent; }
     return; }
@@ -1792,7 +1882,7 @@ function zAnzeige(w){
 }
 /* Auto-Weiter (Freddy 17.11.): nur in den Mathe-Tests; der grüne Haken bleibt 0,5 s stehen, dann kommt die nächste Aufgabe */
 function autoWeiter(w){
-  if (T.phase !== "wort" || T.modus === "ueben" || !(T.art === "rechnen" || T.art === "mathe")) return;
+  if (T.phase !== "wort" || T.modus === "ueben" || !["rechnen","mathe","schrift"].includes(T.art)) return;
   clearTimeout(T.autoTimer);
   T.autoTimer = setTimeout(() => { T.autoTimer = null; if (T.phase === "wort" && T.woerter[T.i] === w) tWeiter(); }, 500);
 }
@@ -1816,122 +1906,9 @@ function wNeu(){ // Üben ohne Ende: nächstes Wort aus der Auswahl (gemischt, n
    Stufe 1 = Signalwörter und kurze Wendungen, Stufe 2 = Sätze (Textaufgaben). Raus: plus, minus, geteilt durch, gleichmäßig.
    Zahlen in den Sätzen werden jedes Mal neu gezogen: {a} {b} bei Plus/Minus (bis 20, Minus nie negativ) und Mal (2–10),
    {g} {t} bei Geteilt (g = t · Ergebnis, ohne Rest). Feste Zahlen stehen direkt im Text (Auto 4 Räder, Woche 7 Tage …).
-   Quelle: werkstatt/vokabelheft/mathe_saetze_entwurf_2026-11-03.md */
+   Seit Sammel-Bau 3 im Datenordner (daten/mathe.json, Freddy 24.11.): Austausch ohne Neubau, offline vorgehalten. */
 const RECHEN = {"+":{z:"+", n:"plus"}, "-":{z:"−", n:"minus"}, "*":{z:"×", n:"mal"}, "/":{z:"÷", n:"geteilt"}};
-const MATHE_LISTE = [ // [Stufe, Rechenart, Text, Erklärung, feste Zahl]
-  [1,"+","Addition","hinzufügen, dazuzählen"],[1,"+","addieren","hinzufügen, dazuzählen"],[1,"+","Summe","das Ergebnis beim Plusrechnen"],[1,"+","Summand","die Zahl, die dazugezählt wird"],
-  [1,"+","dazu"],[1,"+","dazukommen"],[1,"+","hinzufügen"],[1,"+","zusammen"],[1,"+","insgesamt"],[1,"+","vermehren"],[1,"+","erhöhen um"],[1,"+","vergrößern um"],[1,"+","zunehmen"],
-  [1,"+","{a} und noch {b} dazu"],
-  [1,"-","Subtraktion","abziehen"],[1,"-","subtrahieren","abziehen"],[1,"-","Differenz","der Unterschied"],[1,"-","Minuend","die Zahl, von der abgezogen wird"],[1,"-","Subtrahend","die Zahl, die abgezogen wird"],
-  [1,"-","abziehen"],[1,"-","wegnehmen"],[1,"-","weniger"],[1,"-","verringern um"],[1,"-","vermindern um"],[1,"-","verkleinern um"],[1,"-","übrig bleiben"],[1,"-","Rest"],[1,"-","ausgeben"],[1,"-","verlieren"],
-  [1,"-","{a} und {b} wegnehmen"],[1,"-","Wie groß ist der Unterschied zwischen {a} und {b}?"],
-  [1,"*","Multiplikation","vervielfachen, malnehmen"],[1,"*","multiplizieren","vervielfachen, malnehmen"],[1,"*","Produkt","das Ergebnis beim Malrechnen"],[1,"*","Faktor","die Zahl, die malgenommen wird"],
-  [1,"*","mal"],[1,"*","das Doppelte"],[1,"*","das Dreifache"],[1,"*","verdoppeln"],[1,"*","verdreifachen"],[1,"*","vervielfachen"],
-  [1,"/","Division","teilen"],[1,"/","dividieren","teilen"],[1,"/","Quotient","das Ergebnis beim Teilen"],[1,"/","Dividend","die Zahl, die geteilt wird"],[1,"/","Divisor","die Zahl, durch die geteilt wird"],
-  [1,"/","teilen"],[1,"/","aufteilen"],[1,"/","verteilen"],[1,"/","halbieren"],[1,"/","die Hälfte"],[1,"/","ein Drittel"],[1,"/","ein Viertel"],
-  // Stufe 2 – Plus
-  [2,"+","Lea hat {a} Äpfel. Sie bekommt {b} Äpfel dazu. Wie viele Äpfel hat sie jetzt?"],
-  [2,"+","In der Klasse sind {a} Mädchen und {b} Jungen. Wie viele Kinder sind es insgesamt?"],
-  [2,"+","Tom hat {a} €. Oma schenkt ihm {b} €. Wie viel Geld hat Tom jetzt?"],
-  [2,"+","Auf dem Tisch liegen {a} Stifte. Ben legt {b} Stifte dazu. Wie viele Stifte liegen jetzt auf dem Tisch?"],
-  [2,"+","Im Bus sitzen {a} Leute. An der Haltestelle steigen {b} Leute ein. Wie viele Leute sitzen jetzt im Bus?"],
-  [2,"+","Sara liest am Montag {a} Seiten und am Dienstag {b} Seiten. Wie viele Seiten liest sie zusammen?"],
-  [2,"+","Im Garten sind {a} Katzen. Es kommen {b} Katzen dazu. Wie viele Katzen sind jetzt im Garten?"],
-  [2,"+","Ein Heft kostet {a} €. Ein Stift kostet {b} €. Wie viel kosten beide zusammen?"],
-  [2,"+","Max ist {a} Jahre alt. Wie alt ist er in {b} Jahren?"],
-  [2,"+","Im Regal stehen {a} Bücher. Die Lehrerin stellt {b} Bücher dazu. Wie viele Bücher stehen jetzt im Regal?"],
-  [2,"+","Paul hat {a} Bilder gemalt. Heute malt er noch {b} Bilder. Wie viele Bilder hat er insgesamt gemalt?"],
-  [2,"+","Im Korb sind {a} rote und {b} grüne Äpfel. Wie viele Äpfel sind im Korb?"],
-  [2,"+","Lina hat {a} Sticker. Ihre Freundin schenkt ihr {b} Sticker. Wie viele Sticker hat Lina jetzt?"],
-  [2,"+","Am Morgen sind {a} Kinder auf dem Spielplatz. Am Mittag kommen {b} Kinder dazu. Wie viele Kinder sind jetzt dort?"],
-  [2,"+","Ein Zug hat {a} Wagen. Es werden {b} Wagen angehängt. Wie viele Wagen hat der Zug jetzt?"],
-  [2,"+","Es ist {a} Grad warm. Am Mittag wird es {b} Grad wärmer. Wie warm ist es am Mittag?"],
-  [2,"+","Ali hat {a} €. Er bekommt {b} € Taschengeld. Wie viel Geld hat er jetzt?"],
-  [2,"+","In der ersten Pause trinkt Mia {a} Becher Wasser, in der zweiten Pause {b} Becher. Wie viele Becher trinkt sie insgesamt?"],
-  [2,"+","Die Klasse sammelt {a} Flaschen. Am nächsten Tag sammelt sie {b} Flaschen. Wie viele Flaschen sind es zusammen?"],
-  [2,"+","Tim hat {a} Murmeln. Er gewinnt {b} Murmeln dazu. Wie viele Murmeln hat er jetzt?"],
-  [2,"+","Ein Baum hat {a} Äste. Im Frühling wachsen {b} neue Äste. Wie viele Äste hat der Baum jetzt?"],
-  [2,"+","Die Schule hat {a} Fußbälle. Sie kauft {b} neue Fußbälle. Wie viele Fußbälle hat die Schule jetzt?"],
-  [2,"+","Jana läuft {a} Runden. Danach läuft sie noch {b} Runden. Wie viele Runden ist sie gelaufen?"],
-  [2,"+","Im Aquarium schwimmen {a} Fische. Es kommen {b} Fische dazu. Wie viele Fische schwimmen jetzt im Aquarium?"],
-  // Stufe 2 – Minus ({a} > {b})
-  [2,"-","Im Bus sitzen {a} Leute. An der Haltestelle steigen {b} Leute aus. Wie viele Leute sitzen noch im Bus?"],
-  [2,"-","Ali hat {a} Murmeln. Er verliert {b} Murmeln. Wie viele Murmeln hat er noch?"],
-  [2,"-","Du bezahlst mit {a} €. Das Heft kostet {b} €. Wie viel Geld bekommst du zurück?","",{a:[5,10,20]}],
-  [2,"-","Lea hat {a} Äpfel. Sie isst {b} Äpfel. Wie viele Äpfel hat sie noch?"],
-  [2,"-","Auf dem Teller liegen {a} Kekse. Die Kinder essen {b} Kekse. Wie viele Kekse bleiben übrig?"],
-  [2,"-","Tom hat {a} €. Er kauft ein Buch für {b} €. Wie viel Geld hat er noch?"],
-  [2,"-","In der Klasse sind {a} Kinder. {b} Kinder sind krank. Wie viele Kinder sind da?"],
-  [2,"-","Ein Buch hat {a} Seiten. Sara hat schon {b} Seiten gelesen. Wie viele Seiten muss sie noch lesen?"],
-  [2,"-","Ben ist {a} Jahre alt. Seine Schwester ist {b} Jahre alt. Wie viel älter ist Ben?"],
-  [2,"-","Im Garten sind {a} Vögel. {b} Vögel fliegen weg. Wie viele Vögel sind noch im Garten?"],
-  [2,"-","Es ist {a} Grad warm. In der Nacht wird es {b} Grad kälter. Wie warm ist es in der Nacht?"],
-  [2,"-","Mia hat {a} Sticker. Sie schenkt ihrer Freundin {b} Sticker. Wie viele Sticker hat Mia noch?"],
-  [2,"-","Im Karton sind {a} Eier. {b} Eier gehen kaputt. Wie viele Eier sind noch ganz?"],
-  [2,"-","Paul hat {a} € gespart. Er gibt {b} € aus. Wie viel Geld bleibt übrig?"],
-  [2,"-","Die Klasse hat {a} Stifte. {b} Stifte sind leer. Wie viele Stifte schreiben noch?"],
-  [2,"-","Ein Zug hat {a} Wagen. {b} Wagen werden abgehängt. Wie viele Wagen hat der Zug jetzt?"],
-  [2,"-","Lina hat {a} Bonbons. Sie gibt ihrem Bruder {b} Bonbons. Wie viele Bonbons hat Lina noch?"],
-  [2,"-","Max hat {a} Karten. Tim hat {b} Karten. Wie viele Karten hat Max mehr als Tim?"],
-  [2,"-","Auf dem Parkplatz stehen {a} Autos. {b} Autos fahren weg. Wie viele Autos stehen noch auf dem Parkplatz?"],
-  [2,"-","Jana will {a} Runden laufen. Sie ist schon {b} Runden gelaufen. Wie viele Runden fehlen noch?"],
-  [2,"-","Im Regal stehen {a} Bücher. Die Kinder leihen {b} Bücher aus. Wie viele Bücher stehen noch im Regal?"],
-  [2,"-","In einem Glas sind {a} Murmeln. Ali nimmt {b} Murmeln heraus. Wie viele Murmeln sind noch im Glas?"],
-  [2,"-","Die Pause dauert {a} Minuten. {b} Minuten sind schon vorbei. Wie lange dauert die Pause noch?"],
-  // Stufe 2 – Mal
-  [2,"*","Ein Heft kostet {a} €. Wie viel kosten {b} Hefte?"],
-  [2,"*","Ein Auto hat 4 Räder. Wie viele Räder haben {b} Autos?"],
-  [2,"*","In einer Packung sind {a} Stifte. Wie viele Stifte sind in {b} Packungen?"],
-  [2,"*","Eine Woche hat 7 Tage. Wie viele Tage haben {b} Wochen?"],
-  [2,"*","Lea hat {a} Sticker. Tom hat {b}-mal so viele. Wie viele Sticker hat Tom?"],
-  [2,"*","Ein Eis kostet {a} €. Mia kauft {b} Eis. Wie viel muss sie bezahlen?"],
-  [2,"*","In einem Karton sind {a} Eier. Wie viele Eier sind in {b} Kartons?"],
-  [2,"*","Ben läuft jeden Tag {a} Runden. Wie viele Runden läuft er in {b} Tagen?"],
-  [2,"*","Ein Tisch hat 4 Beine. Wie viele Beine haben {b} Tische?"],
-  [2,"*","In jeder Reihe stehen {a} Stühle. Es gibt {b} Reihen. Wie viele Stühle sind es?"],
-  [2,"*","Ali hat {a} €. Seine Schwester hat das Doppelte. Wie viel Geld hat sie?"],
-  [2,"*","Eine Hand hat 5 Finger. Wie viele Finger haben {b} Hände?"],
-  [2,"*","Ein Buch kostet {a} €. Die Lehrerin kauft {b} Bücher. Wie viel muss sie bezahlen?"],
-  [2,"*","Sara liest jeden Tag {a} Seiten. Wie viele Seiten liest sie in {b} Tagen?"],
-  [2,"*","In einer Packung sind {a} Kekse. Wie viele Kekse sind in {b} Packungen?"],
-  [2,"*","Eine Spinne hat 8 Beine. Wie viele Beine haben {b} Spinnen?"],
-  [2,"*","Max spart jede Woche {a} €. Wie viel Geld hat er nach {b} Wochen gespart?"],
-  [2,"*","Auf jedem Teller liegen {a} Kekse. Es gibt {b} Teller. Wie viele Kekse sind es?"],
-  [2,"*","Ein Kino-Ticket kostet {a} €. {b} Freunde gehen ins Kino. Wie viel kosten die Tickets?"],
-  [2,"*","In jeder Gruppe sind {a} Kinder. Es gibt {b} Gruppen. Wie viele Kinder sind es?"],
-  [2,"*","Paul hat {a} Murmeln. Tim hat {b}-mal so viele. Wie viele Murmeln hat Tim?"],
-  [2,"*","Der Eintritt ins Schwimmbad kostet {a} €. Lina war {b}-mal dort. Wie viel Geld hat sie ausgegeben?"], // „ausgegeben“ ist sonst Minus – bewusste Stolperfalle (Freddy 03.11.)
-  [2,"*","Ein Kuchen hat {a} Stücke. Die Klasse kauft {b} Kuchen. Wie viele Stücke sind es?"],
-  [2,"*","In jedem Topf sind {a} Blumen. Am Fenster stehen {b} Töpfe. Wie viele Blumen sind es?"],
-  [2,"*","Jana hat {a} Punkte. Im nächsten Spiel verdoppelt sie ihre Punkte. Wie viele Punkte hat sie jetzt?"],
-  // Stufe 2 – Geteilt ({g} = {t} · Ergebnis)
-  [2,"/","{g} € werden auf {t} Kinder verteilt. Jedes Kind bekommt gleich viel. Wie viel bekommt jedes Kind?"],
-  [2,"/","{g} Kinder bilden Gruppen. In jeder Gruppe sind {t} Kinder. Wie viele Gruppen gibt es?"],
-  [2,"/","Ein Kuchen hat {g} Stücke. {t} Kinder bekommen gleich viele Stücke. Wie viele Stücke bekommt jedes Kind?"],
-  [2,"/","Mia hat {g} €. Ein Eis kostet {t} €. Wie viele Eis kann Mia kaufen?"],
-  [2,"/","{g} Äpfel werden in {t} Körbe gelegt. In jedem Korb sind gleich viele. Wie viele Äpfel sind in einem Korb?"],
-  [2,"/","Tom hat {g} Sticker. Er teilt sie mit seinem Freund. Beide bekommen gleich viele. Wie viele Sticker bekommt jeder?","",{t:2}],
-  [2,"/","{g} Stühle stehen in Reihen. In jeder Reihe stehen {t} Stühle. Wie viele Reihen sind es?"],
-  [2,"/","{g} Kekse werden an {t} Kinder verteilt. Jedes Kind bekommt gleich viele. Wie viele Kekse bekommt jedes Kind?"],
-  [2,"/","Ben hat {g} €. Ein Heft kostet {t} €. Wie viele Hefte kann er kaufen?"],
-  [2,"/","Eine Woche hat 7 Tage. Wie viele Wochen sind {g} Tage?","",{t:7}],
-  [2,"/","Die Lehrerin hat {g} Blätter. Jedes Kind bekommt {t} Blätter. Für wie viele Kinder reichen die Blätter?"],
-  [2,"/","In der Klasse sind {g} Kinder. An jedem Tisch sitzen {t} Kinder. Wie viele Tische braucht die Klasse?"],
-  [2,"/","Ali hat {g} Murmeln. Er legt sie in {t} Säckchen, in jedes gleich viele. Wie viele Murmeln sind in einem Säckchen?"],
-  [2,"/","Eine Pizza hat {g} Stücke. {t} Freunde essen sie. Jeder isst gleich viele Stücke. Wie viele Stücke isst jeder?"],
-  [2,"/","Sara muss {g} Seiten lesen. Sie liest jeden Tag {t} Seiten. Wie viele Tage braucht sie?"],
-  [2,"/","Die Hälfte von {g} Kindern geht in die Turnhalle. Wie viele Kinder sind das?","",{t:2}],
-  [2,"/","{g} Eier werden in Kartons gepackt. In einen Karton passen {t} Eier. Wie viele Kartons braucht man?"],
-  [2,"/","Paul hat {g} € gespart. Er spart jede Woche {t} €. Wie viele Wochen hat er gespart?"],
-  [2,"/","Ein Band ist {g} m lang. Es wird in {t} gleich lange Stücke geschnitten. Wie lang ist ein Stück?"],
-  [2,"/","{g} Kinder fahren mit Autos zum Ausflug. In jedes Auto passen {t} Kinder. Wie viele Autos braucht man?"],
-  [2,"/","{g} Bonbons werden an {t} Kinder verteilt. Jedes Kind bekommt gleich viele. Wie viele Bonbons bekommt jedes Kind?"],
-  [2,"/","Ein Kino-Ticket kostet {t} €. Die Gruppe bezahlt {g} €. Wie viele Tickets hat die Gruppe gekauft?"],
-  [2,"/","Im Regal stehen {g} Bücher in {t} Reihen. In jeder Reihe stehen gleich viele. Wie viele Bücher stehen in einer Reihe?"],
-  [2,"/","Max hat {g} Murmeln. Er gibt die Hälfte seinem Bruder. Wie viele Murmeln bekommt der Bruder?","",{t:2}],
-  [2,"/","Eine Tafel Schokolade hat {g} Stücke. {t} Kinder bekommen gleich viele. Wie viele Stücke bekommt jedes Kind?"]
-];
-const MATHE_E = MATHE_LISTE.map(([stufe, op, t, erkl, fix], i) => ({id:"mathe" + i, stufe, wort:t, artikel:"", mathe:op, matheErkl:erkl || "", fix:fix || null}));
+let MATHE_E = [];   // aus daten/mathe.json (matheLaden)
 const MSTUFEN = {woerter:{name:"Signalwörter", info:"Wörter und kurze Wendungen", s:1}, saetze:{name:"Sätze", info:"kleine Textaufgaben", s:2}, gemischt:{name:"Gemischt", info:"Wörter und Sätze", s:0}};
 function mPool(){ const s = (MSTUFEN[T.mstufe] || MSTUFEN.woerter).s; return s ? MATHE_E.filter(e => e.stufe === s) : MATHE_E; }
 function mZahlen(op, fix){ // Zufallszahlen ab 2 (sonst „1 Äpfel“)
@@ -1942,9 +1919,30 @@ function mZahlen(op, fix){ // Zufallszahlen ab 2 (sonst „1 Äpfel“)
   const t = fix.t != null ? w(fix.t) : zufall(2, 10); return {t, g:t * zufall(2, 10)};
 }
 /* Signalwörter (Stufe 1, ohne Zahlen-Wendungen) – nach der Antwort im Text markieren (05.11.2026) */
-const SIGNAL = MATHE_E.filter(e => e.stufe === 1 && !/\{/.test(e.wort)).map(e => e.wort).sort((a, b) => b.length - a.length);
-const SIGNAL_RX = new RegExp("(^|[^A-Za-zÄÖÜäöüß])(" + SIGNAL.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?=[^A-Za-zÄÖÜäöüß]|$)", "gi");
-function markiere(text){ return esc(text).replace(SIGNAL_RX, (_, vor, w) => vor + `<mark class="sigwort">${w}</mark>`); }
+let SIGNAL_RX = null;
+function matheGueltig(x){   // nur Einträge, mit denen die App rechnen kann; alles andere fällt still weg
+  if (!["+","-","*","/"].includes(x.art) || typeof x.text !== "string" || !x.text.trim()) return false;
+  if ((x.text.match(/\{[^}]*\}/g) || []).some(p => !(x.art === "/" ? ["{g}","{t}"] : ["{a}","{b}"]).includes(p))) return false;
+  if (x.fest == null) return true;
+  if (typeof x.fest !== "object") return false;
+  const zahl = (v, ab) => { const l = Array.isArray(v) ? v : [v]; return v == null || (l.length > 0 && l.every(n => Number.isInteger(n) && n >= ab)); };
+  return zahl(x.fest.a, 4) && zahl(x.fest.t, 1);
+}
+function matheSetzen(d){
+  MATHE_E = (d && Array.isArray(d.aufgaben) ? d.aufgaben : []).filter(x => x && (x.stufe === 1 || x.stufe === 2) && matheGueltig(x))
+    .map((x, i) => ({id:"mathe" + i, stufe:x.stufe, wort:x.text, artikel:"", mathe:x.art, matheErkl:typeof x.erklaerung === "string" ? x.erklaerung : "", fix:x.fest || null}));
+  const sig = MATHE_E.filter(e => e.stufe === 1 && !/\{/.test(e.wort)).map(e => e.wort).sort((a, b) => b.length - a.length);
+  SIGNAL_RX = sig.length ? new RegExp("(^|[^A-Za-zÄÖÜäöüß])(" + sig.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?=[^A-Za-zÄÖÜäöüß]|$)", "gi") : null;
+}
+let matheStand = "";   // "" = noch nicht versucht, "laedt", "da", "fehlt"
+async function matheLaden(){
+  if (matheStand === "laedt" || matheStand === "da") return;
+  const nochmal = matheStand === "fehlt"; matheStand = "laedt";
+  try { const r = await fetch("daten/mathe.json", {cache:"no-cache"}); if (r.ok) matheSetzen(await r.json()); } catch(e){}
+  matheStand = MATHE_E.length ? "da" : "fehlt";
+  if (!(nochmal && matheStand === "fehlt") && !$("home").hidden && NAV.seite === "mathe") renderHome();
+}
+function markiere(text){ return SIGNAL_RX ? esc(text).replace(SIGNAL_RX, (_, vor, w) => vor + `<mark class="sigwort">${w}</mark>`) : esc(text); }
 function mInst(e){ // Satz mit frisch gezogenen Zahlen
   if (!/\{[abgt]\}/.test(e.wort)) return e;
   const z = mZahlen(e.mathe, e.fix);
@@ -1955,7 +1953,7 @@ function mStufeHtml(){
 }
 /* Übungsmodus (22.10.2026 abends, beide Sammlungen): deutsches Wort (+ Erklärung) sehen → Gebärde selbst machen →
    „Gebärde anzeigen“ → selbst angeben „gewusst“/„nicht gewusst“. Nichts wird gespeichert. */
-const T = {modus:"test", fest:true, mstufe:"woerter", phase:null, art:"gebaerde", quelle:"gesamt", anzahl:25, block:"", fach:"", thema:"", einzeln:new Set(), rb:"z20", rop:"pm", reihen:[2,3,4,5,6,7,8,9,10], unter:false, eins:false, uart:"", rn:0, deck:[],
+const T = {modus:"test", fest:true, mstufe:"woerter", phase:null, art:"gebaerde", quelle:"gesamt", anzahl:25, block:"", fach:"", thema:"", einzeln:new Set(), rb:"z20", rop:"pm", reihen:[2,3,4,5,6,7,8,9,10], unter:false, eins:false, uart:"", rn:0, deck:[], schStufe:1, schKopf:true, schAnz:10,
   mix:true, astufe:"farbe", sstufe:"0", sdauer:4, sanzahl:5, pstufe:"wahl", richtung:"wg", autoTimer:null,
   woerter:[], i:0, fotoUrl:"", flUrls:[], flKey:"", blitzTimer:null};
 function artikelWort(e){ return (e.artikel ? e.artikel + " " : "") + e.wort; }
@@ -1964,7 +1962,7 @@ function schuelerEintraege(){ return st.eintraege.filter(e => e.sammlung === "sc
 const WUEBEN = new Set(["blitz","falesen","artikel","fach","bsatz","gross","plural"]);   // Sammel-Bau 2: + Blitz-Satz, Groß/klein, Plural
 function pArt(){ return T.modus === "ueben" && T.uart ? T.uart : T.art; }   // 2c: Üben nie mit der Übungsart des letzten Tests
 function artPool(art){
-  if (art === "rechnen") return [{id:"rechnen"}]; // Aufgaben werden erzeugt (03.11.2026)
+  if (art === "rechnen" || art === "schrift") return [{id:art}]; // Aufgaben werden erzeugt (03.11.2026)
   if (art === "mathe" && T.modus !== "ueben") return mPool();
   if (T.modus === "ueben" && !WUEBEN.has(art)) return st.eintraege.filter(e => e.sammlung === st.sammlung);
   const alle = schuelerEintraege();
@@ -2049,7 +2047,7 @@ function lobHtml(schnitt){
 function tWeiter(){
   stoppeBlitz(); clearTimeout(T.autoTimer); T.autoTimer = null; T.jokerAn = false;   // nicht genutzter, aktivierter Joker bleibt übrig
   if (T.i < T.woerter.length - 1){ T.i++; renderTest(); }
-  else { T.phase = T.art === "artikel" || T.art === "mathe" || T.art === "rechnen" ? "ergebnis" : "zettel"; renderTest(); }
+  else { T.phase = ["artikel","mathe","rechnen","schrift"].includes(T.art) ? "ergebnis" : "zettel"; renderTest(); }
   $("testov").scrollTop = 0;
 }
 function tNeuStart(woerter){
@@ -2068,23 +2066,25 @@ function renderTest(){
   el.dataset.art = ["wort","rueben","wueben"].includes(T.phase) ? aktArt() : ""; // PC: Kopfrechnen zweispaltig (05.11.2026)
   if (T.phase !== "wort"){ flFrei(); T.flKey = ""; }
   if (T.phase === "start" && SATZARTEN.has(pArt())){ el.innerHTML = tKopf(T.modus === "ueben" ? ARTEN[pArt()].name + " üben" : ARTEN[pArt()].name) + startSatz(pArt(), T.modus === "ueben"); return; }   // Sätze statt Wörter
+  if (T.phase === "start" && pArt() === "schrift"){ el.innerHTML = tKopf(ARTEN.schrift.name + (T.modus === "ueben" ? " üben" : "")) + startSchrift(T.modus === "ueben"); return; }
+  if ((T.phase === "wort" || T.phase === "rueben") && aktArt() === "schrift"){ renderSchrift(el); return; }
   if (T.phase === "start"){
-    const alle = artPool(pArt());
+    const alle = artPool(pArt()), woerter = !["rechnen","mathe"].includes(pArt());   // ohne Wörter (Mathe) bleibt die Wortquelle gewählt, wie sie war
     const bloecke = [...new Set(alle.flatMap(bloeckeVon))].sort((a, b) => a - b);
     const faecher = [...new Set(alle.map(e => e.kategorie))].sort((a, b) => a.localeCompare(b, "de"));
-    if (!bloecke.map(String).includes(T.block)) T.block = bloecke.length ? String(bloecke[bloecke.length - 1]) : "";
-    if (!faecher.includes(T.fach)) T.fach = faecher[0] || "";
-    if (T.quelle === "block" && !bloecke.length) T.quelle = "gesamt";
-    const themen = [...new Map(alle.filter(e => e.thema).map(e => [themaKey(e), e])).values()]
+    if (woerter && !bloecke.map(String).includes(T.block)) T.block = bloecke.length ? String(bloecke[bloecke.length - 1]) : "";
+    if (woerter && !faecher.includes(T.fach)) T.fach = faecher[0] || "";
+    if (woerter && T.quelle === "block" && !bloecke.length) T.quelle = "gesamt";
+    const themen = [...new Map(alle.filter(e => woerter && e.thema).map(e => [themaKey(e), e])).values()]
       .sort((a, b) => (a.kategorie + a.thema).localeCompare(b.kategorie + b.thema, "de"));
-    if (!themen.some(e => themaKey(e) === T.thema)) T.thema = themen.length ? themaKey(themen[0]) : "";
-    if (T.quelle === "thema" && !themen.length) T.quelle = "gesamt";
+    if (woerter && !themen.some(e => themaKey(e) === T.thema)) T.thema = themen.length ? themaKey(themen[0]) : "";
+    if (woerter && T.quelle === "thema" && !themen.length) T.quelle = "gesamt";
     const sortiert = alle.slice().sort((a, b) => a.wort.localeCompare(b.wort, "de", {sensitivity:"base"}));
     const n = tAuswahl().length;
     const opt = (q, txt) => `<option value="${q}" ${T.quelle === q ? "selected" : ""}>${txt}</option>`; // Dropdown (05.11.2026)
     const ueben = T.modus === "ueben", uWahl = ueben && st.sammlung === "schueler" && !T.fest, ug = !ueben || T.uart === "gebaerden" || WUEBEN.has(T.uart), wu = ueben && WUEBEN.has(T.uart);
 
-    const rWahl = (!ueben && T.art === "rechnen") || (ueben && T.uart === "rechnen"), nn = rWahl ? ((T.rb === "e1x1" || T.rb === "e1x1r") && !T.reihen.length ? 0 : 1) : (ueben && T.uart === "mathe") ? 1 : n;
+    const rWahl = (!ueben && T.art === "rechnen") || (ueben && T.uart === "rechnen"), nn = rWahl ? ((T.rb === "e1x1" || T.rb === "e1x1r") && !T.reihen.length ? 0 : 1) : (ueben && T.uart === "mathe") ? mPool().length : n;
     el.innerHTML = tKopf(ueben ? (uWahl ? "Üben" : uTitel()) : T.fest ? ARTEN[T.art].name : "Test") + `<section class="panel testwahl spiel" data-farbe="${bereichFarbe()}">
       ${uWahl ? uArtWahlHtml() : ""}
       ${APP === "lehrer" && (T.art === "lehrer" || T.uart === "gebaerden") ? richtungHtml() : ueben ? (T.uart === "gebaerden" ? `<p class="hint">Du siehst das deutsche Wort, machst die Gebärde selbst und schaust dann zur Kontrolle das Video an.</p>` : "") : T.fest ? "" : `<h3>Übungsart</h3>
@@ -2098,7 +2098,7 @@ function renderTest(){
       ${bloecke.length ? (T.quelle === "block" ? `<select id="t-block">${bloecke.map(b => `<option value="${b}" ${String(b) === T.block ? "selected" : ""}>Block ${b}</option>`).join("")}</select>` : "") : ""}
       ${themen.length ? (T.quelle === "thema" ? `<select id="t-thema">${themen.map(e => `<option value="${esc(themaKey(e))}" ${themaKey(e) === T.thema ? "selected" : ""}>${esc(e.kategorie)} · ${esc(e.thema)}</option>`).join("")}</select>` : "") : ""}
       ${T.quelle === "fach" ? `<select id="t-fach">${faecher.map(f => `<option ${f === T.fach ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>` : ""}
-      ${T.quelle === "einzeln" ? `<div class="testliste">${sortiert.map(e => `<label><input type="checkbox" data-te="${e.id}" ${T.einzeln.has(e.id) ? "checked" : ""}> ${esc(artikelWort(e))}</label>`).join("")}</div>` : ""}
+      ${T.quelle === "einzeln" ? `<div class="testliste" style="--z2:${Math.max(1, Math.ceil(sortiert.length / 2))};--z3:${Math.max(1, Math.ceil(sortiert.length / 3))}">${sortiert.map(e => `<label><input type="checkbox" data-te="${e.id}" ${T.einzeln.has(e.id) ? "checked" : ""}> ${esc(artikelWort(e))}</label>`).join("")}</div>` : ""}
       ${!wu && (T.quelle === "gesamt" || T.quelle === "fach") ? `<label class="elab" for="t-anzahl">Anzahl Wörter</label><input type="number" id="t-anzahl" min="10" max="50" step="1" value="${T.anzahl}" inputmode="numeric">` : ""}
       <p class="hint" id="t-info">${n ? n + (n === 1 ? " Wort" : " Wörter") + (ueben ? "" : " im Test") : "Keine Wörter ausgewählt."}</p></div>`}
       <div class="los"><button type="button" class="btn primary" data-t="los" ${nn ? "" : "disabled"}>${ueben ? PH("Üben") + "Üben starten" : PH("Test") + "Test starten"}</button></div></section>`;
@@ -2167,7 +2167,7 @@ function renderTest(){
     $("t-unter").innerHTML = T.uart === "rechnen" ? rRueck(w) : w.wahl ? matheRueck(w) : "";
     return;
   }
-  if (T.phase === "uwort" && T.richtung === "gw" && APP === "lehrer"){   // Gebärde → Wort (Lehrer-App, Sammel-Bau 2)
+  if (T.phase === "uwort" && T.woerter[T.i].r === "gw" && APP === "lehrer"){   // Gebärde → Wort (Lehrer-App, Sammel-Bau 2)
     const w = T.woerter[T.i], e = w.e, test = T.modus === "test";
     flFrei();
     el.innerHTML = tKopf(test ? "Test" : "Gebärden üben", `<span class="testnr">Wort ${T.i + 1} von ${T.woerter.length}</span>`)
@@ -2229,6 +2229,7 @@ function renderTest(){
     return;
   }
   if (T.phase === "ergebnis"){
+    if (T.art === "schrift"){ schErgebnis(el); return; }
     if (T.art === "rechnen"){
       const r = T.woerter.filter(w => w.ok).length, sterne = T.woerter.reduce((a, w) => a + rSterne(w), 0), nochmal = T.woerter.some(w => !(w.ok && !w.versuche));
       el.innerHTML = tKopf("Ergebnis") + `<section class="panel testwahl">
@@ -2360,10 +2361,11 @@ function testZu(){
   if (NAV.seite === "liste") wzHaupt();
 }
 function richtungHtml(){ // Lehrer-App (Freddy 21.11.): Hauptweg Wort → Gebärde
-  return `<div class="sp"><div class="einst"><label class="elab" for="t-richtung">Richtung</label><select id="t-richtung"><option value="wg" ${T.richtung === "wg" ? "selected" : ""}>Wort → Gebärde</option><option value="gw" ${T.richtung === "gw" ? "selected" : ""}>Gebärde → Wort</option></select></div></div>`;
+  return `<div class="sp"><div class="einst"><label class="elab" for="t-richtung">Richtung</label><select id="t-richtung"><option value="wg" ${T.richtung === "wg" ? "selected" : ""}>Wort → Gebärde</option><option value="gw" ${T.richtung === "gw" ? "selected" : ""}>Gebärde → Wort</option>${T.modus === "test" ? `<option value="mix" ${T.richtung === "mix" ? "selected" : ""}>Gemischt</option>` : ""}</select></div></div>`;
 }
-function uebenStart(woerter){
-  T.woerter = mischen(woerter.map(e => ({e, zeige:null, gesehen:false, gewusst:null})));
+function uebenStart(woerter){   // gemischt (Lehrer-Test, Freddy 22.11.): beide Richtungen etwa gleich oft
+  const mix = T.richtung === "mix" && T.modus === "test" && APP === "lehrer", start = zufall(0, 1);
+  T.woerter = mischen(mischen(woerter).map((e, i) => ({e, zeige:null, gesehen:false, gewusst:null, r:mix ? ((i + start) % 2 ? "gw" : "wg") : T.richtung === "gw" ? "gw" : "wg"})));
   T.i = 0; T.gerendert = null; T.phase = "uwort"; renderTest(); $("testov").scrollTop = 0;
 }
 $("btn-ueben").addEventListener("click", () => oeffneTest("gebaerden", "ueben"));
@@ -2378,6 +2380,9 @@ $("testin").addEventListener("change", ev => {
   if (t.name === "rb"){ T.rb = t.value; if (!(T.rop in RBEREICH[T.rb].ops)) T.rop = Object.keys(RBEREICH[T.rb].ops).pop(); renderTest(); return; }
   if (t.name === "rop"){ T.rop = t.value; renderTest(); return; }
   if (t.dataset.reihe){ const z = +t.dataset.reihe; T.reihen = t.checked ? [...new Set([...T.reihen, z])].sort((a, b) => a - b) : T.reihen.filter(x => x !== z); renderTest(); return; }
+  if (t.id === "t-schstufe"){ T.schStufe = +t.value; T.schKopf = T.schStufe < SCHSTUFEN.length; renderTest(); return; }   // in der letzten Stufe fällt die Hilfe H Z E weg (einschaltbar)
+  if (t.id === "t-schkopf"){ T.schKopf = t.checked; return; }
+  if (t.id === "t-schanz"){ T.schAnz = Math.min(20, Math.max(3, parseInt(t.value, 10) || 10)); renderTest(); return; }
   if (t.id === "r-unter"){ T.unter = t.checked; renderTest(); return; }
   if (t.id === "r-eins"){ T.eins = t.checked; renderTest(); return; }
   if (t.id === "r-mix"){ T.mix = t.checked; renderTest(); return; }
@@ -2420,6 +2425,10 @@ $("testin").addEventListener("click", ev => {
     if (!["ergebnis","start","ueben","uergebnis","rueben","wueben","sergebnis"].includes(T.phase) && !(T.modus === "ueben" && ["satz","pwort"].includes(T.phase)) && !b.dataset.sicher){ b.dataset.sicher = "1"; T.abbrFrage = Date.now(); T.abbrKey = abbrKey(); b.textContent = T.phase === "uwort" && T.modus !== "test" ? "Wirklich beenden?" : "Wirklich abbrechen?"; return; }
     testZu();
   } else if (a === "los" && (SATZARTEN.has(pArt()) || pArt() === "plural")){ sStart(); }
+  else if (a === "los" && pArt() === "schrift"){ schStart(); }
+  else if (a === "schnext"){ schNext(); }
+  else if (a === "schpruefen"){ if (w && !w.fertig && schVoll(w)){ schPruefen(w); if (!w.falsch.length) autoWeiter(w); renderTest(); } }
+  else if (a === "schnochmal"){ schTest(mischen(T.woerter.filter(x => !x.ok).map(x => x.e))); }
   else if (a === "los" && T.art === "lehrer" && T.modus === "test"){ T.uAlle = tAuswahl(); uebenStart(T.uAlle); }
   else if (a === "los" && T.modus === "ueben"){ if (T.uart === "rechnen" || T.uart === "mathe"){ T.rn = 0; T.deck = []; T.woerter = []; rNeu(); } else if (WUEBEN.has(T.uart)){ T.wPool = tAuswahl(); T.wDeck = []; T.rn = 0; T.woerter = []; wNeu(); } else { T.uAlle = tAuswahl(); uebenStart(T.uAlle); } }
   else if (a === "rnext"){ rNeu(); }
@@ -2456,7 +2465,7 @@ $("testin").addEventListener("click", ev => {
     w.ansicht = "wort"; renderTest();
     stoppeBlitz(); T.blitzTimer = setTimeout(() => { T.blitzTimer = null; w.gezeigt = true; w.ansicht = "leer"; if (T.phase === "wort" || T.phase === "wueben") renderTest(); }, 500);
   }
-  else if (a === "weiter"){ tWeiter(); }
+  else if (a === "weiter"){ if (!(w && w.geprueft && Date.now() - w.geprueft < 600)) tWeiter(); }   // Schriftlich: „Weiter“ steht, wo eben „Prüfen“ stand – ein Doppeltipp überspringt die Rückmeldung nicht
   else if (a === "wiederholen"){ tNeuStart(T.woerter); }
   else if (a === "ueben"){ T.ui = 0; T.uGerendert = null; T.phase = "ueben"; renderTest(); $("testov").scrollTop = 0; }
   else if (a === "uweiter"){ T.ui++; renderTest(); }
@@ -2604,12 +2613,340 @@ function sAktion(a, w){
   else if (a === "sfalsche"){ T.woerter = mischen(T.woerter.filter(x => !x.richtig).map(x => sNeu(x.e))); T.i = 0; T.phase = sPhase(); renderTest(); $("testov").scrollTop = 0; }
 }
 
+/* ---------- Schriftlich rechnen: Plus und Minus (Sammel-Bau 3, Konzept Freddy 06./07./17.11.) ----------
+   Karogitter wie im Heft, Stelle für Stelle von rechts, Eingabe übers Zahlenfeld. Plus: Übertrag klein direkt über dem Strich.
+   Minus: Abziehen mit Entbündeln – die neue Zahl steht über der Rechnung, die Eins oben links an der Ziffer.
+   Üben: Rückmeldung je Schritt, nach 2 Fehlversuchen an einer Stelle die Lösung, nie Sterne (Freddy 02.12.).
+   Test: Rückmeldung nach „Prüfen“ – falsche Stellen markiert, mit Grund. Stimmt das Ergebnis, ist die Aufgabe richtig;
+   −1 Stern je falscher Ergebnisspalte, Merkziffern zusammen höchstens 1 Stern (Freddy 02.12.).
+   Felder: r = Ergebnis, u = Übertrag, n = neue Zahl oben, i = Eins oben, a/b = abgeschriebene Ziffern; dahinter die Spalte (0 Einer, 1 Zehner, 2 Hunderter). */
+const SCHSTUFEN = [   // Reihenfolge und Inhalt der 8 Stufen: eine Schwierigkeit je Stufe
+  {name:"Plus ohne Übertrag", op:"+", ueb:[0, 0]},
+  {name:"Plus mit einem Übertrag", op:"+", ueb:[1, 1]},
+  {name:"Plus mit zwei Überträgen", op:"+", ueb:[2, 2]},
+  {name:"Minus ohne Entbündeln", op:"-", ueb:[0, 0]},
+  {name:"Minus mit einmal Entbündeln", op:"-", ueb:[1, 1]},
+  {name:"Minus mit zweimal Entbündeln", op:"-", ueb:[2, 2]},
+  {name:"Minus mit Null in der Mitte", op:"-", ueb:[2, 2], nullMitte:true},
+  {name:"Selbst untereinander schreiben", op:"pm", ueb:[0, 2], waag:true, kurz:true}];
+const SCHSP = ["Einer", "Zehner", "Hunderter"], SCHSP1 = ["E", "Z", "H"], SCHN = 3;
+function schZ(n, c){ return Math.floor(n / Math.pow(10, c)) % 10; }
+function schUebertraege(a, b, op){ let u = 0, k = 0; for (let c = 0; c < SCHN; c++){ u = (op === "+" ? schZ(a, c) + schZ(b, c) + u >= 10 : schZ(a, c) - schZ(b, c) - u < 0) ? 1 : 0; k += u; } return k; }
+function schAufgabe(stufe){
+  const S = SCHSTUFEN[stufe - 1], op = S.op === "pm" ? (Math.random() < .5 ? "+" : "-") : S.op, kurz = S.kurz && Math.random() < .5;   // kurz: verschieden viele Stellen
+  for (;;){
+    let a = zufall(100, 999), b = zufall(100, 999);
+    if (kurz){ b = zufall(10, 99); if (op === "+" && Math.random() < .5) [a, b] = [b, a]; }
+    const l = op === "+" ? a + b : a - b, k = schUebertraege(a, b, op);
+    if (l < 100 || l > 999 || k < S.ueb[0] || k > S.ueb[1]) continue;   // Ergebnis immer dreistellig
+    if (op === "-" && !S.waag && !!S.nullMitte !== (schZ(a, 1) === 0)) continue;   // Null in der Mitte nur in ihrer Stufe
+    if (S.nullMitte && schZ(a, 0) >= schZ(b, 0)) continue;
+    return {id:"s" + Math.random().toString(36).slice(2), wort:a + " " + RZ[op] + " " + b, a, b, rop:op, loesung:l, stufe, waag:!!S.waag, merk:S.ueb[1] > 0, artikel:""};
+  }
+}
+/* Schritte einer Aufgabe in Rechenrichtung. n = neue Zahl über der Ziffer, i = „Eins oben“; kette: Eins steht bei der Null in der Mitte und wird gleich weitergegeben */
+function schSchritte(e){
+  const s = [];
+  if (e.rop === "+"){ let u = 0; for (let c = 0; c < SCHN; c++){ const x = schZ(e.a, c) + schZ(e.b, c) + u; s.push({f:"r" + c, soll:x % 10}); u = x >= 10 ? 1 : 0; if (u) s.push({f:"u" + (c + 1), soll:1}); } return s; }
+  const o = [0, 1, 2].map(c => schZ(e.a, c));
+  for (let c = 0; c < SCHN; c++){
+    if (o[c] < schZ(e.b, c)){
+      let h = c + 1; while (o[h] === 0) h++;
+      for (let x = h; x > c; x--){ o[x]--; s.push({f:"n" + x, soll:o[x], fuer:c}); o[x - 1] += 10; s.push({f:"i" + (x - 1), soll:1, fuer:c, kette:x - 1 > c}); }
+    }
+    s.push({f:"r" + c, soll:o[c] - schZ(e.b, c), oben:o[c]});
+  }
+  return s;
+}
+function schSoll(e){ const m = {}; schSchritte(e).forEach(x => { m[x.f] = String(x.soll); });
+  if (e.waag) for (let c = 0; c < SCHN; c++){ m["a" + c] = c < String(e.a).length ? String(schZ(e.a, c)) : ""; m["b" + c] = c < String(e.b).length ? String(schZ(e.b, c)) : ""; }
+  return m; }
+function schSpalte(f){ return +f[1]; }
+/* Feld, das zuerst gefragt wird, wenn Spalte c dran ist: Plus Übertrag der Spalte, Minus neue Zahl der Spalte links davon */
+function schVorfeld(e, c){ if (!e.merk) return ""; return e.rop === "+" ? (c > 0 ? "u" + c : "") : (c < SCHN - 1 ? "n" + (c + 1) : ""); }
+function schObenWert(w, c){ return w.f["n" + c] ? (w.f["i" + c] && w.ort[c] === "n" ? "1" : "") + w.f["n" + c] : (w.f["i" + c] ? "1" : "") + schZ(w.e.a, c); }
+/* ---- Üben: eine Eingabe, sofort geprüft ---- */
+function schNaechstes(w){   // nächstes Feld nach einem erledigten Schritt
+  const e = w.e, da = x => w.f[x.f] || (x.kette && w.f["n" + schSpalte(x.f)]);   // steht die 9 über der Null schon da, ist die Eins dort nicht nötig (wie im Test)
+  while (w.pos < w.plan.length && da(w.plan[w.pos])) w.pos++;
+  if (w.pos >= w.plan.length){ w.fertig = true; w.akt = ""; w.ok = true; return; }
+  const p = w.plan[w.pos], c = p.fuer !== undefined ? p.fuer : schSpalte(p.f);
+  if (p.f[0] === "r"){ const v = schVorfeld(e, c); w.akt = v && !w.f[v] && !w.weg[v] && !(e.rop === "-" && schBelegt(w, c)) ? v : p.f; }
+  else w.akt = p.f;
+}
+function schBelegt(w, c){ return !!w.f["i" + c]; }   // für Spalte c ist schon entbündelt
+function schFehler(w, f, text, soll){
+  w.fehl[f] = (w.fehl[f] || 0) + 1; w.rot = f; w.akt = f;
+  if (w.fehl[f] >= 2){ w.rot = ""; w.zeigt[f] = true; schSetz(w, f, soll); const p = schLoesText(w, f); schNaechstes(w); w.meld = {nein:true, t:"Die Lösung: " + p}; }
+  else w.meld = {nein:true, t:text};
+}
+function schSetz(w, f, v){ if (f[0] === "i") w.ort[schSpalte(f)] = w.f["n" + schSpalte(f)] ? "n" : "a"; w.f[f] = String(v); w.weg[f] = false; }
+function schRichtig(w, f, v){ schSetz(w, f, v); w.rot = ""; w.meld = null; schNaechstes(w); }
+function schRechnung(w, c){ const e = w.e; return e.rop === "+" ? schZ(e.a, c) + " + " + schZ(e.b, c) + (w.f["u" + c] ? " + " + w.f["u" + c] : "") : schObenWert(w, c) + " − " + schZ(e.b, c); }
+function schLoesText(w, f){
+  const c = schSpalte(f), e = w.e;
+  if (f[0] === "u") return "Übertrag 1 bei den " + SCHDAT[c] + ".";
+  if (f[0] === "n"){ const v = schObenVor(w, c); return v + (v.startsWith("1 ") ? " wird " : " werden ") + w.f[f] + "."; }
+  if (f[0] === "i") return "Die Eins kommt zu den " + SCHDAT[c] + ".";
+  const x = e.rop === "+" ? schZ(e.a, c) + schZ(e.b, c) + (+w.f["u" + c] || 0) : +schObenWert(w, c) - schZ(e.b, c);
+  return schRechnung(w, c) + " = " + x + ".";
+}
+const SCHDAT = ["Einern", "Zehnern", "Hundertern"];
+function schObenVor(w, c){ const i = w.f["i" + c] && w.ort[c] === "a" ? "1" : ""; return i + schZ(w.e.a, c) + " " + SCHSP[c]; }
+function schGrundErg(w, c, d){   // Erklärung zu einer falschen Ergebnis-Ziffer, ohne die Lösung zu nennen
+  const e = w.e, A = schZ(e.a, c), B = schZ(e.b, c);
+  if (e.rop === "+"){ const u = +w.f["u" + c] || 0;
+    if (u && d === (A + B) % 10) return `Übertrag vergessen: ${A} + ${B} + ${u}.`;
+    return `Rechne nochmal: ${schRechnung(w, c)}.`; }
+  if (w.f["n" + c] && A >= B && d === A - B) return `Nimm die neue Zahl oben: ${schRechnung(w, c)}.`;
+  const o = +schObenWert(w, c); if (o < B) return schGehtNicht(w, c, d);
+  if (A < B && d === B - A) return `Du hast ${B} − ${A} gerechnet. Es heißt ${schRechnung(w, c)}.`;
+  return `Rechne nochmal: ${schRechnung(w, c)}.`;
+}
+function schGehtNicht(w, c, d){ const o = +schObenWert(w, c), B = schZ(w.e.b, c), null0 = w.pos < w.plan.length && schSpalte(w.plan[w.pos].f) > c + 1;
+  const hol = null0 ? `Bei den ${SCHDAT[c + 1]} steht 0: Hole zuerst einen ${SCHSP[c + 2]}.` : `Hole einen ${SCHSP[c + 1]}.`;
+  return (d === B - o ? `Du hast ${B} − ${o} gerechnet. ` : "") + `${o} − ${B} geht nicht. ${hol}`; }
+function schTasteUeben(w, k){
+  const e = w.e;
+  if (w.schreib) return schTasteSchreib(w, k, true);
+  if (k[0] === "s"){ const f = k.slice(2), c = schSpalte(f), p = w.plan[w.pos], dran = p.fuer !== undefined ? p.fuer : schSpalte(p.f);   // Feld angetippt
+    if (f === w.akt || w.f[f] || SCHABF.includes(f)) return;
+    if (f === "r" + dran){ w.akt = f; return; }
+    if (f === schVorfeld(e, dran) || f === p.f){ w.akt = f; return; }
+    if (f[0] === "i" && (c === dran || (w.f["n" + c] && w.plan.some(x => x.f === f && x.kette)))) return;   // noch nicht dran bzw. nicht mehr nötig
+    if (f[0] === "i" && w.meld && w.meld.nein) return;   // Tipp auf die gedruckte Ziffer (Tippfläche der Eins): die Erklärung bleibt stehen
+    w.meld = {t:f[0] === "r" ? `Rechne von rechts: Jetzt sind die ${SCHSP[dran]} dran.` : `Falsche Spalte: Jetzt sind die ${SCHSP[dran]} dran.`}; return; }
+  const f = w.akt; if (!f) return;
+  const p = w.plan[w.pos], c = p.fuer !== undefined ? p.fuer : schSpalte(p.f);
+  if (f[0] === "r"){
+    if (!/^\d$/.test(k)) return;
+    if (p.f !== f){   // es fehlt noch ein Schritt davor (Übertrag / Entbündeln)
+      return schFehlt(w, c, +k);
+    }
+    if (+k === p.soll) return schRichtig(w, f, k);
+    return schFehler(w, f, schGrundErg(w, c, +k), p.soll);
+  }
+  if (p.f === f){   // Merk-Feld, das gebraucht wird
+    if (k === "ok") return schFehlt(w, c, -1);
+    if (!/^\d$/.test(k)) return;
+    if (+k === p.soll) return schRichtig(w, f, k);
+    if (f[0] === "n" && p.soll === 9 && w.f["i" + schSpalte(f)]) return schFehler(w, f, `Aus 10 ${SCHDAT[schSpalte(f)]} gibst du 1 ab.`, 9);
+    return schFehlt(w, c, +k);
+  }
+  if (f[0] === "n" && k === "9" && w.plan.some((x, i) => i > w.pos && x.f === f && x.soll === 9 && x.fuer === p.fuer)) return schRichtig(w, f, k);   // Null in der Mitte: 9 zuerst gilt auch (40 Zehner − 1 = 39)
+  // Merk-Feld, das nicht gebraucht wird
+  if (k === "ok" || (k === "0" && p.soll !== 0)){ w.weg[f] = true; w.akt = p.f; w.meld = null; w.rot = ""; return; }
+  if (!/^\d$/.test(k)) return;
+  if (+k === p.soll){ w.weg[f] = true; return schRichtig(w, p.f, k); }
+  if (f[0] === "u" && k === "1") { w.weg[f] = true; w.akt = p.f; w.meld = {nein:true, t:`Kein Übertrag: ${schRechnung(w, c - 1)} ist kleiner als 10.`}; return; }
+  if (f[0] === "n" && schZ(e.a, schSpalte(f)) > 0 && +k === schObenZahl(w, schSpalte(f)) - 1){ w.weg[f] = true; w.akt = p.f; w.meld = {nein:true, t:`${schObenWert(w, c)} − ${schZ(e.b, c)} geht. Du musst nichts holen.`}; return; }
+  w.weg[f] = true; return schFehler(w, p.f, schGrundErg(w, c, +k), p.soll);
+}
+function schObenZahl(w, c){ return +schObenWert(w, c); }
+function schFehlt(w, c, d){   // Übertrag oder Entbündeln fehlt bzw. ist falsch
+  const p = w.plan[w.pos], f = p.f;
+  if (f[0] === "u") return schFehler(w, f, `Übertrag vergessen: ${schRechnung(w, schSpalte(f) - 1)} ist 10 oder mehr.`, p.soll);
+  if (f[0] === "i") return schFehler(w, f, `Die 1 kommt oben zu den ${SCHDAT[schSpalte(f)]}.`, 1);
+  if (schSpalte(f) > c + 1 || d < 0) return schFehler(w, f, schGehtNicht(w, c, -99), p.soll);
+  const x = schObenZahl(w, schSpalte(f));
+  return schFehler(w, f, d === schZ(w.e.b, c) - schObenZahl(w, c) ? schGehtNicht(w, c, d) : `${schObenZahl(w, c)} − ${schZ(w.e.b, c)} geht nicht. Hole einen ${SCHSP[schSpalte(f)]}: ${x} − 1 steht oben.`, p.soll);
+}
+/* ---- Aufgabe selbst untereinander schreiben (Stufe 8) ---- */
+const SCHABF = ["a2", "a1", "a0", "b2", "b1", "b0"];
+/* Plus: auch mit vertauschten Summanden abgeschrieben ist richtig (Freddy 02.12.) – es gilt die Anordnung, die besser zum Geschriebenen passt */
+function schAnord(w){
+  const e = w.e; if (!e.waag || e.rop !== "+") return e;
+  const t = Object.assign({}, e, {a:e.b, b:e.a}), n = x => { const s = schSoll(x); return SCHABF.filter(f => (w.f[f] || "") !== s[f]).length + (schVerschoben({e:x, f:w.f}) ? -9 : 0); };
+  return n(t) < n(e) ? t : e;
+}
+function schSchreibOk(w){ const s = schSoll(w.e); return SCHABF.every(f => (w.f[f] || "") === s[f]); }
+function schTasteSchreib(w, k, ueben){
+  if (k[0] === "s"){ const f = k.slice(2); if (SCHABF.includes(f)) w.akt = f; return; }
+  if (k === "del"){ if (w.f[w.akt]) w.f[w.akt] = ""; else { const i = SCHABF.indexOf(w.akt); if (i > 0){ w.akt = SCHABF[i - 1]; w.f[w.akt] = ""; } } w.rot = ""; return; }
+  if (/^\d$/.test(k)){ w.f[w.akt] = k; w.rot = ""; const i = SCHABF.indexOf(w.akt); if (i < 5) w.akt = SCHABF[i + 1]; return; }
+  if (k !== "ok") return;
+  if (!ueben){ w.schreib = false; w.akt = schVorfeld(w.e, 0) || "r0"; return; }
+  const n = SCHABF.filter(f => w.f[f]).length, lueckig = n < String(w.e.a).length + String(w.e.b).length;
+  if (!n){ w.meld = {t:"Schreib beide Zahlen ganz ab."}; return; }   // noch nichts geschrieben: kein Versuch
+  w.e = schAnord(w);
+  if (schSchreibOk(w)){ w.schreib = false; w.meld = null; w.rotF = null; schNaechstes(w); return; }
+  const s = schSoll(w.e), falsch = SCHABF.filter(f => (w.f[f] || "") !== s[f]);
+  w.fehl.ab = (w.fehl.ab || 0) + 1;
+  if (w.fehl.ab >= 2){ SCHABF.forEach(f => { w.f[f] = s[f]; }); falsch.forEach(f => { w.zeigt[f] = true; }); w.schreib = false; w.rotF = null; schNaechstes(w); w.meld = {nein:true, t:"So stehen die Zahlen richtig untereinander."}; return; }
+  w.rotF = falsch; w.akt = falsch[0];
+  w.meld = {nein:true, t:lueckig ? "Schreib beide Zahlen ganz ab." : schVerschoben(w) ? "Falsche Spalte: Einer unter Einer, Zehner unter Zehner." : "Eine Ziffer stimmt nicht. Vergleiche mit der Aufgabe."};
+}
+function schReihe(w, x){ return [2, 1, 0].map(c => w.f[x + c] || "").join(""); }
+function schVerschoben(w){ return schReihe(w, "a") === String(w.e.a) && schReihe(w, "b") === String(w.e.b); }
+/* ---- Test: frei eintragen, am Ende der Aufgabe prüfen ---- */
+function schFelder(e){ // alle Eingabefelder in Pfeiltasten-Reihenfolge
+  const l = []; if (e.waag) l.push(...SCHABF);
+  for (let c = 0; c < SCHN; c++){ if (e.merk){ if (e.rop === "+"){ if (c) l.push("u" + c); } else { if (c < 2) l.push("n" + (c + 1)); if (c < 2) l.push("i" + c); } } l.push("r" + c); }
+  return l;
+}
+function schTasteTest(w, k){
+  const e = w.e, F = schFelder(e);
+  if (w.schreib && !(k[0] === "s")) return schTasteSchreib(w, k, false);
+  if (k[0] === "s"){ const f = k.slice(2); w.akt = f; w.schreib = SCHABF.includes(f); return; }
+  const f = w.akt, c = schSpalte(f), i = F.indexOf(f);
+  if (k === "del"){ if (w.f[f]) w.f[f] = ""; else if (i > 0){ w.akt = F[i - 1]; w.schreib = SCHABF.includes(w.akt); } return; }
+  if (k === "ok"){ if (f[0] === "n" && !w.f[f]) w.akt = "r" + (c - 1); else if (f[0] === "r" && c < SCHN - 1) w.akt = schVorfeld(e, c + 1) || "r" + (c + 1); else if (i < F.length - 1) w.akt = F[i + 1]; return; }
+  if (!/^\d$/.test(k)) return;
+  if ((f[0] === "i" || f[0] === "u") && k !== "1"){ w.akt = "r" + c; return schTasteTest(w, k); }   // hier passt nur die 1 – andere Ziffern gehören ins Ergebnis
+  schSetz(w, f, k);
+  if (f[0] === "r") w.akt = c < SCHN - 1 ? (schVorfeld(e, c + 1) && !w.f[schVorfeld(e, c + 1)] ? schVorfeld(e, c + 1) : "r" + (c + 1)) : f;
+  else if (f[0] === "u") w.akt = "r" + c;
+  else if (f[0] === "n") w.akt = "i" + (c - 1);
+  else if (f[0] === "i") w.akt = c > 0 && !w.f["n" + c] && !w.f["r" + (c - 1)] ? "n" + c : "r" + c;   // Eins bei der Null in der Mitte: gleich weitergeben
+}
+function schVoll(w){ return [0, 1, 2].every(c => w.f["r" + c]); }
+function schPruefe(e, f, ort){   // → [{f, g, t}] falsche Stellen mit Grund; g = Rang: 0 Abschreiben, 1 kleiner minus größer, 2 Übertrag/neue Zahl vergessen, 3 verrechnet, 4 Merkfeld
+  const s = schSoll(e), aus = [], w = {e, f, ort:ort || {}}, r = c => f["r" + c] || "", wert = x => f[x] || "";
+  if (e.waag){ const fal = SCHABF.filter(x => wert(x) !== s[x]); if (fal.length) fal.forEach(x => aus.push({f:x, g:0, t:schVerschoben(w) ? "Falsche Spalte: Einer unter Einer, Zehner unter Zehner." : "Beim Abschreiben stimmt eine Ziffer nicht."})); }
+  const kette = {}; schSchritte(e).forEach(x => { if (x.kette) kette[x.f] = true; });
+  for (let c = 0; c < SCHN; c++){
+    const A = schZ(e.a, c), B = schZ(e.b, c);
+    if (e.merk) ["u", "n", "i"].forEach(t => { const x = t + c, soll = s[x] || "", hat = wert(x); if (hat === soll) return;
+      if (t === "i" && kette[x] && !hat && wert("n" + c)) return;   // „40 Zehner − 1 = 39“ in einem Schritt ist auch richtig
+      if (soll === "" && hat === "0") { if (t === "u") return; }
+      aus.push({f:x, g:4, leer:!!soll && !hat, t:t === "u" ? (soll ? `Übertrag vergessen bei den ${SCHDAT[c]}.` : `Bei den ${SCHDAT[c]} gibt es keinen Übertrag.`)
+        : soll && !hat ? `Entbündeln vergessen: ${t === "n" ? "neue Zahl über den " + SCHDAT[c] : "Eins oben bei den " + SCHDAT[c]}.` : soll ? `Die neue Zahl über den ${SCHDAT[c]} stimmt nicht.` : `Bei den ${SCHDAT[c]} musst du nichts ändern.`}); });
+    if (r(c) === s["r" + c]) continue;
+    const d = r(c) === "" ? -1 : +r(c); let t, g = 3;
+    if (e.rop === "+"){ const u = +(s["u" + c] || 0); t = u && d === (A + B) % 10 ? `Übertrag vergessen: ${A} + ${B} + 1.` : `${SCHSP[c]}: ${A} + ${B}${u ? " + 1" : ""} = ${A + B + u}.`; if (u && d === (A + B) % 10) g = 2; }
+    else { const st = schSchritte(e).find(x => x.f === "r" + c);
+      t = A < B && d === B - A ? `Kleiner minus größer: Du hast ${B} − ${A} gerechnet, richtig ist ${st.oben} − ${B}.` : s["n" + c] !== undefined && A >= B && d === A - B ? `Die neue Zahl oben vergessen: ${st.oben} − ${B}.` : `${SCHSP[c]}: ${st.oben} − ${B} = ${st.soll}.`; g = A < B && d === B - A ? 1 : s["n" + c] !== undefined && A >= B && d === A - B ? 2 : 3; }
+    aus.push({f:"r" + c, g, t});
+  }
+  return aus;
+}
+function schPruefen(w){
+  w.falsch = schPruefe(schAnord(w), w.f, w.ort); w.ok = !w.falsch.some(x => x.f[0] === "r"); w.fertig = true; w.geprueft = Date.now(); w.wahl = "x"; w.akt = ""; w.schreib = false;
+  const erg = w.falsch.filter(x => x.f[0] === "r").map(x => schSpalte(x.f)), merk = w.falsch.some(x => x.g === 4 && !erg.includes(schSpalte(x.f)));   // Merkziffer in einer schon falschen Spalte kostet nicht noch einmal
+  w.sterne = Math.max(0, 3 - erg.length - (w.falsch.some(x => x.g === 0) ? 1 : 0) - (merk ? 1 : 0));
+}
+/* Gründe für die Anzeige: der eigentliche Fehler zuerst. Weg fällt, was schon daraus folgt (leere Merkfelder dazu, die nicht benutzte neue Zahl); je Entbündeln eine Zeile. */
+function schGruende(w, max){
+  const S = schSchritte(w.e), plus = w.e.rop === "+", fuer = f => { const x = S.find(y => y.f === f); return x ? x.fuer : -1; };
+  const kmg = new Set(w.falsch.filter(x => x.g === 1).map(x => schSpalte(x.f))), weg = new Set([...kmg].map(c => "m" + c));
+  return [...new Set(w.falsch.slice().sort((a, b) => a.g - b.g).filter(x => {
+    const c = schSpalte(x.f);
+    if (x.g === 2 && plus) weg.add("u" + c);
+    if (x.g === 2 && !plus){ const m = fuer("n" + c); if (kmg.has(m) && !w.f["n" + c]) return false; weg.add("m" + m); }
+    if (x.g !== 4 || !x.leer) return true;
+    const k = plus ? x.f : "m" + fuer(x.f); if (weg.has(k)) return false; weg.add(k); return true;
+  }).map(x => x.t))].slice(0, max);
+}
+function schSterne(w){ return w.fertig ? w.sterne : 0; }
+/* ---- Anzeige ---- */
+function schNeu(e){ const w = {e, ansicht:"schrift", f:{}, ort:{}, fehl:{}, weg:{}, zeigt:{}, sterne:3, pos:0, plan:schSchritte(e), akt:"", rot:"", meld:null, fertig:false, ok:false, wahl:null, schreib:e.waag, falsch:[]};
+  if (e.waag) w.akt = "a2"; else w.akt = schVorfeld(e, 0) || "r0";
+  if (T.modus === "ueben" && !e.waag) schNaechstes(w);
+  return w; }
+function schTaste(w, k){
+  const fo = document.activeElement; if (fo && fo.dataset && fo.dataset.t === "abbrechen") fo.blur();   // wer weitertippt, drückt mit Enter nicht mehr „beenden“
+  if (!w || w.fertig) return;
+  if (k === "del" && T.modus === "ueben" && !w.schreib) return;   // Üben prüft jede Ziffer sofort
+  T.modus === "ueben" ? schTasteUeben(w, k) : schTasteTest(w, k);
+  if (w.fertig) renderTest(); else schAnzeige(w);
+}
+function schText(w, f){ return w.f[f] || ""; }
+function schFeldKlasse(w, f){
+  const fa = w.falsch.some(x => x.f === f), rot = w.rot === f || (w.rotF && w.rotF.includes(f));
+  return "schf schf-" + f[0] + (w.akt === f ? " an" : "") + (fa || rot ? " nein" : w.zeigt[f] ? " loes" : w.fertig && w.f[f] ? " ja" : w.f[f] && T.modus === "ueben" && !w.schreib && !SCHABF.includes(f) ? " ja" : "") + (w.f[f] ? " voll" : "");
+}
+function schAria(w, f){ const n = {r:"Ergebnis", u:"Übertrag", n:"Neue Zahl oben", i:"Eins oben", a:"Erste Zahl", b:"Zweite Zahl"}[f[0]]; return n + " " + SCHSP[schSpalte(f)] + ": " + (w.f[f] || "leer"); }
+function schGesperrt(w, f){ return f[0] === "i" && w.schreib && !w.f[f]; }   // beim Abschreiben deckt das leere „Eins oben“ keine Ziffer zu
+function schFeld(w, f, extra){ return `<button type="button" class="${schFeldKlasse(w, f)}${extra || ""}" data-z="s:${f}" aria-label="${schAria(w, f)}" ${w.fertig || schGesperrt(w, f) ? "disabled" : ""}><span>${schText(w, f)}</span></button>`; }
+function schIKlasse(w, c, wo){ const ort = w.f["i" + c] ? w.ort[c] : (w.f["n" + c] ? "n" : "a"); return ort === wo; }
+function schGitter(w){
+  const e = w.e, plus = e.rop === "+", sp = [2, 1, 0], zei = (kl, zellen) => `<div class="schz ${kl}">${zellen.join("")}</div>`, leer = `<div class="schk"></div>`;
+  const ein = c => !plus && e.merk && c < 2;
+  const kopf = T.schKopf ? zei("kopf", [leer].concat(sp.map(c => `<div class="schk">${SCHSP1[c]}</div>`))) : "";
+  const oben = !plus && e.merk ? zei("oben", [leer].concat(sp.map(c => `<div class="schk">${ein(c) && c > 0 ? schFeld(w, "i" + c, " wo-n").replace("<button", `<button data-wo="n" ${schIKlasse(w, c, "n") ? "" : "hidden"}`) : ""}${c > 0 ? schFeld(w, "n" + c) : ""}</div>`))) : "";
+  const ziff = (x, n, c) => e.waag ? schFeld(w, x + c) : c < String(n).length ? `<span class="ziff" data-zi="${x + c}">${schZ(n, c)}</span>` : "";
+  const za = zei("zahl a", [leer].concat(sp.map(c => `<div class="schk">${ein(c) ? schFeld(w, "i" + c, " wo-a").replace("<button", `<button data-wo="a" ${schIKlasse(w, c, "a") ? "" : "hidden"}`) : ""}${ziff("a", e.a, c)}</div>`)));
+  const zb = zei("zahl b", [`<div class="schk"><span class="ziff">${RZ[e.rop]}</span></div>`].concat(sp.map(c => `<div class="schk">${ziff("b", e.b, c)}</div>`)));
+  const ue = plus && e.merk ? zei("ueb", [leer].concat(sp.map(c => `<div class="schk">${c > 0 ? schFeld(w, "u" + c) : ""}</div>`))) : "";
+  const er = zei("zahl erg", [leer].concat(sp.map(c => `<div class="schk">${schFeld(w, "r" + c)}</div>`)));
+  return `<div class="sch" role="group" aria-label="${esc(e.wort)}">${kopf}${oben}${za}${zb}${ue}${er}</div>`;
+}
+function schAnzeige(w){   // nur die Anzeige ändern – Knöpfe bleiben stehen (iPad: kein Tipp geht verloren)
+  const G = document.querySelector("#t-flaeche .sch"); if (!G){ renderTest(); return; }
+  G.querySelectorAll("button[data-z]").forEach(b => { const f = b.dataset.z.slice(2), wo = b.dataset.wo;
+    const kl = schFeldKlasse(w, f) + (wo ? " wo-" + wo : ""); if (b.className !== kl) b.className = kl;
+    const s = b.firstChild; if (s.textContent !== schText(w, f)) s.textContent = schText(w, f);
+    b.setAttribute("aria-label", schAria(w, f)); if (wo){ b.hidden = !schIKlasse(w, schSpalte(f), wo); b.disabled = schGesperrt(w, f); } });
+  schStriche(w);
+  $("t-unter").innerHTML = schMeld(w); if (T.modus !== "ueben") $("t-stern").innerHTML = schSternHtml(w);
+  const p = document.querySelector('[data-t="schpruefen"]'); if (p) p.disabled = !schVoll(w);
+}
+function schStriche(w){ [0, 1, 2].forEach(c => { const z = document.querySelector(`#t-flaeche [data-zi="a${c}"]`) || document.querySelector(`#t-flaeche .sch .schf-a[data-z="s:a${c}"]`); if (z) z.classList.toggle("durch", !!w.f["n" + c]);
+  const i = document.querySelector(`#t-flaeche [data-z="s:i${c}"][data-wo="a"]`); if (i) i.classList.toggle("durch", !!w.f["n" + c]); }); }
+function schMeld(w){
+  if (w.fertig && T.modus !== "ueben") { const g = schGruende(w, 3).map(esc).join("<br>"); return w.ok ? (g ? `<p class="hint">${g}</p>` : "") : `<p class="rueck nein">${g}</p><p class="hint schloes">Richtig: ${esc(w.e.wort)} = ${w.e.loesung}</p>`; }
+  if (!w.meld && !w.fertig){ const t = w.schreib ? "Schreib die Zahlen untereinander. Dann OK." : w.akt[0] === "u" ? "Übertrag? Wenn keiner: OK." : w.akt[0] === "n" ? "Neue Zahl oben? Wenn nicht nötig: OK." : w.akt[0] === "i" ? "Eins oben" : ""; return t ? `<p class="hint">${t}</p>` : ""; }
+  return w.meld ? `<p class="${w.meld.nein ? "rueck nein" : "hint"}" aria-live="polite">${esc(w.meld.t)}</p>` : "";
+}
+function schSternHtml(w){ return w.fertig ? sternReihe(3, 3 - schSterne(w), schSterne(w)) : sternReihe(3, 0, 0); }
+function renderSchrift(el){
+  const w = T.woerter[T.i], ueben = T.modus === "ueben", letzte = !ueben && T.i === T.woerter.length - 1, e = w.e;
+  const knopfU = ueben ? `<button type="button" class="btn primary" data-t="schnext" ${w.fertig ? "" : "disabled"}>Nächste Aufgabe${SYM.weiter}</button>`
+    : w.fertig ? `<button type="button" class="btn primary" data-t="weiter" id="t-weiter">${letzte ? SYM.haken + "Fertig – Ergebnis" : "Weiter" + SYM.weiter}</button>`
+    : `<button type="button" class="btn primary" data-t="schpruefen" ${schVoll(w) ? "" : "disabled"}>${SYM.haken}Prüfen</button>`;
+  const t = k => `<button type="button" class="btn${k === "ok" ? " ok" : ""}" data-z="${k}" ${w.fertig ? "disabled" : ""} aria-label="${k === "del" ? "Löschen" : k === "ok" ? "Bestätigen" : k}">${k === "del" ? SYM.loeschen : k === "ok" ? SYM.haken + "OK" : k}</button>`;
+  el.innerHTML = tKopf(ARTEN.schrift.name + (ueben ? " üben" : ""), `<span class="testnr">Aufgabe ${ueben ? T.rn : T.i + 1 + " von " + T.woerter.length}</span>`)
+    + `<div class="schwrap"><div class="schlinks" id="t-flaeche"><div class="leerflaeche schfl${w.fertig && w.ok && !Object.keys(w.zeigt).length ? " ja" : ""}">${e.waag ? `<div class="schwaag">${esc(e.wort)}</div>` : ""}${schGitter(w)}</div></div>
+      <div class="schrechts">${ueben ? "" : `<div class="sternplatz" id="t-stern">${schSternHtml(w)}</div>`}<div class="ztasten" id="t-hilfen">${["1","2","3","4","5","6","7","8","9","del","0","ok"].map(t).join("")}</div></div></div>
+      <div class="schmeld" id="t-unter">${schMeld(w)}</div><div class="los">${knopfU}</div>`;
+  T.gerendert = null; schStriche(w);
+}
+function startSchrift(ueben){
+  return `<section class="panel testwahl spiel schr" data-farbe="mathe"><div class="sp">
+    <div class="einst"><label class="elab" for="t-schstufe">Stufe</label><select id="t-schstufe">${SCHSTUFEN.map((s, i) => `<option value="${i + 1}" ${T.schStufe === i + 1 ? "selected" : ""}>${i + 1} – ${s.name}</option>`).join("")}</select></div>
+    <div class="einst"><span class="elab">Hilfe</span><label class="opt"><input type="checkbox" id="t-schkopf" ${T.schKopf ? "checked" : ""}> H, Z, E über den Spalten</label></div>
+    ${ueben ? "" : `<div class="einst"><label class="elab" for="t-schanz">Anzahl Aufgaben</label><input type="number" id="t-schanz" min="3" max="20" step="1" value="${T.schAnz}" inputmode="numeric"></div>`}</div>
+    <div class="los"><button type="button" class="btn primary" data-t="los">${ueben ? PH("Üben") + "Üben starten" : PH("Test") + "Test starten"}</button></div></section>`;
+}
+function schNext(){ const alt = T.woerter[0] && T.woerter[0].e.wort; let e; do e = schAufgabe(T.schStufe); while (e.wort === alt);
+  T.woerter = [schNeu(e)]; T.i = 0; T.rn = (T.rn || 0) + 1; T.phase = "rueben"; renderTest(); $("testov").scrollTop = 0; }
+function schTest(es){ T.woerter = es.map(schNeu); T.i = 0; T.phase = "wort"; T.gerendert = null; jokerStart(); renderTest(); $("testov").scrollTop = 0; }
+function schStart(){
+  if (T.modus === "ueben"){ T.rn = 0; T.woerter = []; schNext(); return; }
+  const es = [], da = new Set(); while (es.length < T.schAnz){ const e = schAufgabe(T.schStufe); if (da.has(e.wort)) continue; da.add(e.wort); es.push(e); }
+  schTest(es);
+}
+function schErgebnis(el){
+  const ok = T.woerter.filter(w => w.ok).length, n = T.woerter.length, st = T.woerter.reduce((a, w) => a + schSterne(w), 0);
+  el.innerHTML = tKopf("Ergebnis") + `<section class="panel testwahl">
+    ${lobHtml(5 * st / (3 * n))}
+    <p style="font-size:20px"><strong>${st} von ${3 * n} Sternen</strong> · ${ok} von ${n} gelöst</p>
+    <table class="erg"><tr><th>Aufgabe</th><th>Grund</th><th class="r">Sterne</th></tr>
+    ${T.woerter.map(w => `<tr><td>${w.ok ? "✓" : "✗"} ${esc(w.e.wort)} = ${w.e.loesung}</td><td>${schGruende(w, 2).map(esc).join("<br>") || "–"}</td><td class="r">${sternReihe(3, 3 - schSterne(w), schSterne(w))}<span class="sr">${schSterne(w)}</span></td></tr>`).join("")}</table>
+    <p class="hint">Das Ergebnis wird nicht gespeichert.</p>
+    <div class="hilfen">${ok < n ? `<button type="button" class="btn primary" data-t="schnochmal">Falsche nochmal</button>` : ""}<button type="button" class="btn${ok < n ? "" : " primary"}" data-t="abbrechen">${SYM.haken}Fertig</button></div></section>`;
+}
+/* ---------- Ende Schriftlich rechnen ---------- */
+
 /* Kopfrechnen am Mac (03.11.2026): Ziffern tippen, Rückschritt löscht, Enter bestätigt bzw. geht weiter */
 document.addEventListener("keydown", ev => {
   if ($("testov").hidden || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   if (ev.target && /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)) return;
+  if ((T.phase === "wort" || T.phase === "rueben") && aktArt() === "schrift"){
+    const w = T.woerter[T.i]; if (!w) return;
+    if (/^\d$/.test(ev.key)) zTaste(ev.key);
+    else if (ev.key === "Backspace") zTaste("del");
+    else if (/^Arrow/.test(ev.key) && !w.fertig && (w.schreib || T.modus !== "ueben")){ const F = w.schreib ? SCHABF : schFelder(w.e), i = F.indexOf(w.akt) + (ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : -1); if (F[i]) zTaste("s:" + F[i]); }
+    else if (ev.key === "Enter"){ if (document.activeElement && document.activeElement.dataset.t === "abbrechen") return;   // gewählter Knopf „beenden/abbrechen“: Enter drückt ihn
+      if (ev.repeat && w.fertig){ ev.preventDefault(); return; }   // Enter gehalten: Rückmeldung bleibt stehen
+      const b = document.querySelector(w.fertig ? '[data-t="schnext"],#t-weiter' : '[data-t="schpruefen"]');
+      if (b && !b.disabled && (w.fertig || w.akt === "r2")) b.click(); else zTaste("ok"); }
+    else return;
+    ev.preventDefault(); return;
+  }
   if (!((T.phase === "wort" && T.art === "rechnen") || (T.phase === "rueben" && T.uart === "rechnen"))) return;
-  const w = T.woerter[T.i];
+  const w = T.woerter[T.i], fokus = document.activeElement;
+  if (rRest(w) && !w.wahl && /^(\d|Backspace|ArrowLeft|ArrowRight)$/.test(ev.key) && fokus && fokus !== document.body && !fokus.classList.contains("rfeld")) fokus.blur();   // 2b N5: danach wechselt Tab wieder sofort das Feld
   if (/^\d$/.test(ev.key)) zTaste(ev.key);
   else if (ev.key === "Backspace") zTaste("del");
   else if (rRest(w) && !w.wahl && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) zTaste(ev.key === "ArrowLeft" ? "f0" : "f1");
@@ -2732,7 +3069,7 @@ $("exportpanel").addEventListener("click", e => {
 });
 function eintragMeta(e){ // eintrag.json eines Pakets/Backups; lernblock bleibt für ältere App-Fassungen (erster Block)
   const b = bloeckeVon(e);
-  return {id:e.id, sammlung:e.sammlung, artikel:e.artikel || "", wort:e.wort, thema:e.thema || "", varianten:e.varianten || [], plural:e.plural || "", kategorie:e.kategorie,
+  return {id:e.id, sammlung:e.sammlung, artikel:e.artikel || "", wort:e.wort, thema:e.thema || "", varianten:e.varianten || [], plural:e.plural || "", wortart:e.wortart || "", kategorie:e.kategorie,
     lernwort:!!e.lernwort && b.length > 0, lernblock:b[0] || null, lernbloecke:b, erklaerung_text:e.erklaerung_text || "",
     erstellt:e.erstellt, geaendert:e.geaendert, dateien:{}};
 }
@@ -2812,7 +3149,7 @@ $("import-file").addEventListener("change", async e => {
   const vorhanden = new Map(st.eintraege.filter(x => x.sammlung === ziel).map(x => [wortKey(x.wort), x]));
   const imPaket = new Set();
   const ids = new Set(st.eintraege.map(x => x.id));
-  const neu = [], ersetzt = [], fehler = [];
+  const neu = [], ersetzt = [], fehler = [], leerVideo = [];
   for (const ref of (paket.eintraege || [])){
     try {
       const meta = JSON.parse(await zip.file(ref.ordner + "/eintrag.json").async("string"));
@@ -2821,37 +3158,44 @@ $("import-file").addEventListener("change", async e => {
       if (imPaket.has(key)) continue;
       imPaket.add(key);
       const alt = vorhanden.get(key) || null;
-      const blobs = {};
+      const blobs = {}; let leer = false;
       for (const k of MEDIEN){
         if (APP === "lehrer" && k === "fingeralphabet") continue;   // Lehrer-App: Fingeralphabet wird nicht übernommen (Freddy 21.11.)
         const name = meta.dateien && meta.dateien[k];
         if (!name) continue;
         const f = zip.file(ref.ordner + "/" + name);
+        if (!f && k === "gebaerde") throw new Error("Gebärde fehlt");   // im Paket genannt, aber nicht drin: fehlerhaft, nichts ersetzen
         if (!f) continue;
-        const ext = name.split(".").pop().toLowerCase();
-        blobs[k] = new Blob([await f.async("arraybuffer")], {type: MIME[ext] || ""});
+        const ext = name.split(".").pop().toLowerCase(), inhalt = await f.async("arraybuffer");
+        if (inhalt.byteLength) blobs[k] = new Blob([inhalt], {type: MIME[ext] || ""}); else leer = true;   // leere Datei ersetzt nichts
       }
-      if (!blobs.gebaerde){ fehler.push(meta.wort); continue; }
+      if (!blobs.gebaerde && !(alt && alt.gebaerde)){ fehler.push(meta.wort); continue; }
       const jetzt = new Date().toISOString();
-      const eintrag = {
+      /* Sammel-Bau 3 (Freddy 02.12.): Der Import ersetzt nur, was im Paket steht. Fehlendes und Leeres (der Aufnahme-Helfer schreibt leere Felder) löscht nichts.
+         Felder, die diese Fassung nicht kennt, bleiben ebenfalls stehen. */
+      const text = v => typeof v === "string" ? v.trim() : "", varianten = (Array.isArray(meta.varianten) ? meta.varianten : []).map(text).filter(Boolean), bloecke = [...new Set(bloeckeVon(alt).concat(bloeckeVon(meta)))].sort((a, b) => a - b);   // Blöcke kommen nur dazu (Freddy 02.12.)
+      /* Aufnahme-Helfer: ohne Fach schreibt er „Deutsch“; erkennbar daran, dass ihm das Feld „lernbloecke“ fehlt. Das vorhandene Fach bleibt dann (Freddy 02.12.) */
+      const fach = alt && alt.kategorie && text(meta.kategorie) === "Deutsch" && !("lernbloecke" in meta) ? "" : text(meta.kategorie);
+      const eintrag = Object.assign({}, alt || {}, {
         id: alt ? alt.id : ids.has(meta.id) || !meta.id ? (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)) : meta.id,
         sammlung: ziel, artikel: ["der","die","das"].includes(meta.artikel) ? meta.artikel : ((alt && alt.artikel) || ""), wort: String(meta.wort).trim(),   // ohne Angabe bleibt der Artikel (Freddy 16.11.)
-        varianten: Array.isArray(meta.varianten) && meta.varianten.length ? meta.varianten : ((alt && alt.varianten) || []),   // ebenso die Varianten
-        plural: typeof meta.plural === "string" && meta.plural ? meta.plural : ((alt && alt.plural) || ""),   // fehlend oder leer löscht den Plural nicht (Freddy 16.11.: derselbe Schutz für alle drei)
-        gebaerde: blobs.gebaerde, fingeralphabet: APP === "lehrer" ? null : (blobs.fingeralphabet || (alt && alt.fingeralphabet) || null),   // Paket ohne Fingeralphabet (z. B. aus der Lehrer-App) löscht keins
-        erklaerung_text: meta.erklaerung_text || "", erklaerung_medium: blobs.erklaerung || null,
-        kategorie: meta.kategorie || "Deutsch", thema: typeof meta.thema === "string" ? meta.thema : "",
-        lernwort: !!meta.lernwort && bloeckeAus(meta).length > 0, lernbloecke: meta.lernwort ? bloeckeAus(meta) : [],   // Sammel-Bau 2: alle Fächer, mehrere Blöcke
-        lernblock: meta.lernwort ? (bloeckeAus(meta)[0] || null) : null,
+        varianten: varianten.length ? varianten : ((alt && alt.varianten) || []),   // ebenso die Varianten
+        plural: text(meta.plural).replace(/\s+/g, " ") || ((alt && alt.plural) || ""),   // fehlend oder leer löscht den Plural nicht (Freddy 16.11.: derselbe Schutz für alle drei)
+        gebaerde: blobs.gebaerde || alt.gebaerde, fingeralphabet: APP === "lehrer" ? null : (blobs.fingeralphabet || (alt && alt.fingeralphabet) || null),   // Paket ohne Fingeralphabet (z. B. aus der Lehrer-App) löscht keins
+        wortart: wortartAus(meta.wortart) || (alt && alt.wortart) || "",
+        erklaerung_text: text(meta.erklaerung_text) || (alt && alt.erklaerung_text) || "", erklaerung_medium: blobs.erklaerung || (alt && erklMedium(alt)) || null,
+        kategorie: fach || (alt && alt.kategorie) || "Deutsch", thema: text(meta.thema) || (alt && alt.thema) || "",
+        lernwort: bloecke.length > 0, lernbloecke: bloecke, lernblock: bloecke[0] || null,   // Sammel-Bau 2: alle Fächer, mehrere Blöcke
         erstellt: alt ? alt.erstellt : (meta.erstellt || jetzt), geaendert: meta.geaendert || jetzt,
         exportiert: alt ? (alt.exportiert || null) : null
-      };
+      });
+      delete eintrag.erklaerung_video;   // alter Feldname, steckt jetzt in erklaerung_medium
       await store.put(eintrag);
       if (alt) st.eintraege = st.eintraege.map(x => x.id === alt.id ? eintrag : x);
       else st.eintraege.push(eintrag);
       ids.add(eintrag.id); vorhanden.set(key, eintrag);
       if (!alleKat().includes(eintrag.kategorie)) st.eigeneKat.push(eintrag.kategorie);
-      (alt ? ersetzt : neu).push(eintrag.wort);
+      (alt ? ersetzt : neu).push(eintrag.wort); if (leer) leerVideo.push(eintrag.wort);
     } catch(err){
       fehler.push(ref.wort || "?");
     }
@@ -2860,10 +3204,11 @@ $("import-file").addEventListener("change", async e => {
   if (Array.isArray(paket.kategorien)) paket.kategorien.forEach(k => { if (k && !alleKat().includes(k)) st.eigeneKat.push(k); });
   if (Array.isArray(paket.gesammelt) && paket.gesammelt.length){
     const liste = gesListe(ziel).slice();
-    const da = new Set(liste.map(gesKey).concat(st.eintraege.filter(e => e.sammlung === ziel).map(e => wortKey(e.wort))));
+    const da = new Set(liste.map(gesKey).concat(st.eintraege.filter(e => e.sammlung === ziel && gesFertig(e)).map(e => wortKey(e.wort))));
     for (const w of paket.gesammelt){ const k = gesKey(w); if (w && !da.has(k)){ da.add(k); liste.push(String(w)); gesN++; } }
     if (gesN) await gesSpeichern(ziel, liste);
   }
+  await gesAufraeumen(ziel);
   try { await store.setKat(st.eigeneKat); } catch(err){}
   renderKat($("kategorie").value);
   if (ziel !== st.sammlung){
@@ -2878,21 +3223,22 @@ $("import-file").addEventListener("change", async e => {
   const liste = a => esc(a.join(", "));
   showReport(`<p><strong>Import in die ${esc(SAMMLUNG[ziel].name)}:</strong> ${neu.length} neu, ${ersetzt.length} ersetzt${fehler.length ? ", " + fehler.length + " fehlerhaft" : ""}.</p>
     ${ersetzt.length ? `<p class="hint">Schon vorhanden, durch die Version aus dem Paket ersetzt: ${liste(ersetzt)}</p>` : ""}
+    ${leerVideo.length ? `<p class="hint">Video im Paket leer, nicht übernommen: ${liste(leerVideo)}</p>` : ""}
     ${fehler.length ? `<p class="hint">Nicht lesbar oder ohne Gebärdenvideo: ${liste(fehler)}</p>` : ""}
     ${gesN ? `<p class="hint">${gesN} ${gesN === 1 ? "Wort" : "Wörter"} in „noch zu bearbeiten“ übernommen.</p>` : ""}`, fehler.length > 0 && !neu.length && !ersetzt.length);
 });
 
 /* ---------- Wörter-Export (CSV) und Feld-Rückimport (Sammel-Bau 1, Freddy 07.11.) ----------
    Export: nur die Wörter der gewählten Sammlung, ohne Videos/Bilder, ohne Ersteller-Kürzel; setzt keine Markierung „exportiert“.
-   Rückimport: sucht jeden Eintrag über die id, ergänzt nur leere Felder (Artikel, Plural) und fehlende Varianten.
+   Rückimport: sucht jeden Eintrag über die id, ergänzt nur leere Felder (Artikel, Plural, Wortart) und fehlende Varianten.
    Er legt nichts an, überschreibt und leert nichts, fasst Videos nicht an (Speichern wie überall über store.put mit frischer Kopie). */
-const CSV_SPALTEN = ["id","artikel","wort","plural","varianten","fach","thema"];
+const CSV_SPALTEN = ["id","artikel","wort","plural","varianten","fach","thema","wortart"];   // wortart zuletzt: ältere Dateien ohne die Spalte gehen weiter
 const CSV_FORMEL = /^[=+\-@\t\r]/;   // Excel würde solche Zellen als Formel ausführen oder umdeuten (z. B. „-los“ → #NAME?)
 const CSV_FEHLERWERT = /^#(NAME\?|WERT!|VALUE!|BEZUG!|REF!|DIV\/0!|NV|N\/A|ZAHL!|NUM!|NULL!|ÜBERLAUF!|SPILL!)/i;
 function csvFeld(v){ v = String(v == null ? "" : v); if (CSV_FORMEL.test(v)) v = "'" + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function csvText(items, ges){
-  const g = (ges || []).map(w => { const m = String(w).trim().match(/^(der|die|das)\s+(.+)$/i); return ["", m ? m[1].toLowerCase() : "", m ? m[2] : String(w).trim(), "", "", "", ""]; });
-  return "\ufeff" + [CSV_SPALTEN.join(";")].concat(items.map(e => [e.id, e.artikel || "", e.wort, e.plural || "", (e.varianten || []).join(", "), e.kategorie || "", e.thema || ""].map(csvFeld).join(";")),
+  const g = (ges || []).map(w => { const m = String(w).trim().match(/^(der|die|das)\s+(.+)$/i); return ["", m ? m[1].toLowerCase() : "", m ? m[2] : String(w).trim(), "", "", "", "", ""]; });
+  return "\ufeff" + [CSV_SPALTEN.join(";")].concat(items.map(e => [e.id, e.artikel || "", e.wort, e.plural || "", (e.varianten || []).join(", "), e.kategorie || "", e.thema || "", e.wortart || ""].map(csvFeld).join(";")),
     g.map(z => z.map(csvFeld).join(";"))).join("\r\n") + "\r\n";
 }
 function csvZeilen(text){ // Trennzeichen ; , oder Tab (aus der Kopfzeile), Anführungszeichen wie in Excel
@@ -2914,7 +3260,7 @@ function csvZeilen(text){ // Trennzeichen ; , oder Tab (aus der Kopfzeile), Anf�
 async function csvExport(){
   menuZu();
   if (!kannSpeichern()){ toast("Export ist in dieser Ansicht nicht verfügbar."); return; }
-  const items = xItems(), ges = gesListe(st.sammlung);   // Sammel-Bau 2 (Freddy 18.11.): auch „noch zu bearbeiten“
+  const items = xItems(), ges = gesListe(st.sammlung).filter(w => !gesEintrag(st.sammlung, w));   // Sammel-Bau 2 (Freddy 18.11.): auch „noch zu bearbeiten“, soweit noch nicht angelegt
   if (!items.length && !ges.length){ toast("Noch keine Wörter."); return; }
   const name = `Woerter-${st.sammlung === "schueler" ? "Schueler" : "Fachkraefte"}-${heute()}.csv`;
   try { await speichern(name, new Blob([csvText(items, ges)], {type:"text/csv"})); }
@@ -2942,6 +3288,8 @@ async function csvRueckimport(text){
       if (!alt.artikel && ["der","die","das"].includes(art)) neu.artikel = art; else nicht.push(alt.wort + " (Artikel)"); }
     const pl = fehlerwert("plural") ? "" : wert("plural");
     if (pl && pl !== (alt.plural || "")){ if (!alt.plural) neu.plural = pl; else nicht.push(alt.wort + " (Plural)"); }
+    const wa = fehlerwert("wortart") ? "" : wert("wortart");
+    if (wa && wa !== (alt.wortart || "")){ const x = wortartAus(wa); if (x && !alt.wortart) neu.wortart = x; else if (!x || x !== alt.wortart) nicht.push(alt.wort + " (Wortart)"); }
     const vAlt = alt.varianten || [], dazu = (fehlerwert("varianten") ? [] : parseVarianten(wert("varianten"), alt.wort))
       .filter(v => { if (CSV_FEHLERWERT.test(v)){ nicht.push(alt.wort + " (varianten: " + v + ")"); return false; } return true; })   // auch „a, #NAME?“ (N8)
       .filter(v => !vAlt.some(x => x.toLowerCase() === v.toLowerCase()));
@@ -2953,6 +3301,7 @@ async function csvRueckimport(text){
     ergaenzt.push(alt.wort);
   }
   if (st.editId && ergaenzt.length) resetForm();
+  await gesAufraeumen(st.sammlung);
   renderList();
   const liste = a => esc(a.join(", "));
   showReport(`<p><strong>Rückimport:</strong> ${ergaenzt.length} ergänzt, ${gleich.length} unverändert${fremd.length ? ", " + fremd.length + " nicht gefunden" : ""}${abweichend.length ? ", " + abweichend.length + " übersprungen" : ""}.</p>
@@ -3032,6 +3381,7 @@ const HIC = {
   fach:'<svg class="ksym" viewBox="0 0 66 66" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M25 8h16M28 8v18L12 54c-2 4 0 6 4 6h34c4 0 6-2 4-6L38 26V8"/><path d="M19 42h28"/></svg>',
   rechnen:'<svg viewBox="0 0 48 48"><text x="24" y="32" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="19" fill="currentColor">7+5</text></svg>',
   rechenart:'<svg viewBox="0 0 48 48"><text x="24" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="17" fill="currentColor">+ −</text><text x="24" y="41" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="17" fill="currentColor">· :</text></svg>',
+  schrift:'<svg viewBox="0 0 48 48"><text x="42" y="17" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="17" fill="currentColor">34</text><text x="42" y="34" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="17" fill="currentColor">+ 25</text><path d="M6 41h36" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
   blitz:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M27 3 9 27h12l-3 18 21-26H26z"/></svg>',
   hand:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V9a3 3 0 0 1 6 0v13M22 21V6a3 3 0 0 1 6 0v15M28 21V9a3 3 0 0 1 6 0v14M34 22v-6a3 3 0 0 1 6 0v12c0 9-6 16-15 16-6 0-9-3-12-7l-6-8a3 3 0 0 1 5-4l4 4"/></svg>',
   bsatz:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M19 3 5 23h9l-2 14 15-20h-9z"/><rect x="28" y="27" width="16" height="3.6" rx="1.8"/><rect x="28" y="34" width="16" height="3.6" rx="1.8"/><rect x="22" y="41" width="22" height="3.6" rx="1.8"/></svg>',
@@ -3042,7 +3392,7 @@ const HIC = {
 };
 const HSEITEN = {themen:{titel:"Was möchtest du lernen?"}, mathe:{titel:"Mathe", zurueck:"themen"},
   deutsch:{titel:"Deutsch", zurueck:"themen"}, fachwoerter:{titel:"Fachwörter", zurueck:"themen"}};
-const UEBEN_DA = new Set(["rechnen","mathe","blitz","falesen","artikel","fach","bsatz","gross","plural"]); // Bau 2 (05.11.2026): Üben für alle
+const UEBEN_DA = new Set(["rechnen","mathe","schrift","blitz","falesen","artikel","fach","bsatz","gross","plural"]); // Bau 2 (05.11.2026): Üben für alle
 const KREIS = {A:'<path d="M76 10c34-1 62 24 63 60 1 37-27 68-64 69-35 1-63-25-64-62C10 40 36 13 68 11c9 0 17 2 24 5"/>', B:'<path d="M70 12c37-3 66 23 67 59 2 36-26 66-62 67-36 1-64-24-65-61-1-31 20-56 50-63 12-3 26-1 36 5"/>', C:'<path d="M80 11c33 2 59 28 58 62-1 36-29 65-65 65-35 0-62-28-62-63 0-33 25-59 57-62 11-1 21 1 30 6"/>', aus:'<path stroke-dasharray="2 8" d="M72 12c35-1 64 25 65 60 1 36-27 66-63 66-35 1-63-26-63-62 0-32 24-58 55-63"/>'};
 function kachel(k, i){
   const akt = !!(k.test || k.ueben);
@@ -3058,11 +3408,12 @@ function renderHome(){
   const kein = "noch keine passenden Wörter";
   let k = [];
   if (s === "themen") k = [{t:"Wortschatz", sub:"Alle Wörter mit Gebärde", icon:"wort", farbe:"wort", zu:"liste"},
-    {t:"Mathe", sub:"Kopfrechnen · Rechenart erkennen", icon:"mathe", farbe:"mathe", zu:"mathe"},
+    {t:"Mathe", sub:"Kopfrechnen · Rechenart · schriftlich", icon:"mathe", farbe:"mathe", zu:"mathe"},
     {t:"Deutsch", sub:"Lesen, Schreiben, Artikel, Plural", icon:"deutsch", farbe:"deutsch", zu:"deutsch"},
     {t:"Fachwörter", sub:"Fachbegriffe aus den Fächern", icon:"fach", farbe:"fachw", zu:"fachwoerter", aus:!se.some(e => e.kategorie !== "Deutsch"), bald:"noch keine Fachwörter"}];
   if (s === "mathe") k = [{t:"Kopfrechnen", sub:"Plus, Minus, Einmaleins", icon:"rechnen", farbe:"mathe", test:"rechnen", ueben:"rechnen"},
-    {t:"Rechenart erkennen", sub:"Signalwörter und Sätze", icon:"rechenart", farbe:"mathe", test:"mathe", ueben:"mathe"}];
+    {t:"Rechenart erkennen", sub:"Signalwörter und Sätze", icon:"rechenart", farbe:"mathe", test:"mathe", ueben:"mathe", aus:!MATHE_E.length, bald:matheStand === "fehlt" ? "Aufgaben nicht geladen – Internet nötig" : "lädt …"},
+    {t:"Schriftlich rechnen", sub:"Plus und Minus untereinander", icon:"schrift", farbe:"mathe", test:"schrift", ueben:"schrift"}];
   if (s === "deutsch") k = [{t:"Blitzlesen", sub:"Wort kurz sehen, dann schreiben", icon:"blitz", farbe:"deutsch", test:"blitz", ueben:"blitz", aus:!se.length, bald:kein},
     {t:"Fingeralphabet", sub:"Fingeralphabet lesen, Wort schreiben", icon:"wort", farbe:"deutsch", test:"falesen", ueben:"falesen", aus:!se.some(e => e.fingeralphabet), bald:kein},
     {t:"Artikel", sub:"der, die oder das?", icon:"artikel", farbe:"deutsch", test:"artikel", ueben:"artikel", aus:!se.some(e => e.artikel), bald:kein},
@@ -3095,6 +3446,7 @@ $("home").addEventListener("click", ev => {
   if (b.dataset.hueben) return oeffneTest(b.dataset.hueben, "ueben");
   const z = b.dataset.zu; if (!z) return;
   geheZu(z);
+  if (z === "mathe" && matheStand === "fehlt") matheLaden();   // nochmal versuchen
 });
 $("nav-zurueck").addEventListener("click", () => geheZu("themen"));
 $("nav-start").addEventListener("click", () => geheZu(START));
@@ -3115,6 +3467,7 @@ $("nav-start").addEventListener("click", () => geheZu(START));
   renderSammlung();
   renderSlots();
   try { st.ges = await store.getGes(); } catch(e){ st.ges = {}; }
+  await gesAufraeumen(st.sammlung);
   try { st.backup = (await store.getMeta("backup")) || {}; } catch(e){ st.backup = {}; }
   try { if (db && navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch(e){}
   renderList();
@@ -3124,7 +3477,7 @@ $("nav-start").addEventListener("click", () => geheZu(START));
   renderBackupHinweis();   // in claude.ai erst jetzt bekannt, ob gespeichert werden kann
   try { st.altGespeichert = APP === "schueler" ? (await store.getMeta("altlehrer")) || "" : ""; } catch(e){ st.altGespeichert = ""; }
   renderNav();             // Startbildschirm bzw. zuletzt geöffnete Seite (05.11.2026)
-  if (APP === "schueler") saetzeLaden();
+  if (APP === "schueler"){ saetzeLaden(); matheLaden(); }
 })();
 })();
 </script>
