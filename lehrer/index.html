@@ -695,13 +695,17 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 }
 /* Schriftlich rechnen (Sammel-Bau 3): Karogitter wie im Heft */
 .schwrap{display:grid;gap:14px;justify-items:center}
-.schfl{--k:clamp(40px,14vw,64px);transform:none;min-height:0;padding:calc(var(--k) * .25);width:fit-content;gap:calc(var(--k) * .15)}
+.schfl{--k:clamp(28px,min(14vw,84vw / var(--sp,4)),64px);transform:none;min-height:0;padding:calc(var(--k) * .25);width:fit-content;gap:calc(var(--k) * .15)}
 .schfl.ja{border-color:var(--c-richtig)}
 .schwaag{font-family:var(--font-display);font-weight:700;font-size:calc(var(--k) * .6);line-height:1.1}
+.schwaag{min-width:calc((2 * var(--sp,4) + 3) * 1ch);text-align:center}   /* Bau 4: Platz für die längste Aufgabe (n + n Ziffern, „ + “, „ =“) – die Karte springt nicht von Aufgabe zu Aufgabe */
 .sch{--karo:var(--t-blau);font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--karo)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sch{--karo:#445C72}}
 :root[data-theme="dark"] .sch{--karo:#445C72}
-.schz{display:grid;grid-template-columns:repeat(4,var(--k))}
+.schz{display:grid;grid-template-columns:repeat(var(--sp,4),var(--k))}
+.schnur{display:flex;align-items:center;justify-content:center;line-height:1;margin-inline:auto;min-width:calc(var(--k) * (var(--sp) - 1) * .62);height:var(--k);box-sizing:content-box;padding:0 calc(var(--k) * .3);font-size:calc(var(--k) * .62)}
+.schnur.loes{color:var(--mathe)}
+.schstellen{display:flex;align-items:center;gap:12px}.schstellen select{width:auto;flex:0 0 auto}   /* Bau 4: Stellen in einer Zeile unter der Stufe */
 .schk{position:relative;height:var(--k);border:1px solid var(--karo);display:flex;align-items:center;justify-content:center;font-size:calc(var(--k) * .62);line-height:1}
 .schz.kopf .schk{height:calc(var(--k) * .5);font-size:calc(var(--k) * .34);color:var(--c-leise)}
 .schz.oben .schk{height:calc(var(--k) * .7);font-size:calc(var(--k) * .46)}
@@ -738,10 +742,11 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .schmeld .rueck.nein{margin-inline:auto}
 .schrechts{display:grid;gap:14px;justify-items:center}
 @media (min-width:1200px) and (pointer:fine), (min-width:1024px) and (orientation:landscape) and (pointer:coarse){
-  .testwahl.spiel.schr .einst{min-height:calc(194 * var(--u));box-sizing:border-box;align-content:start}   /* Kästen gleich hoch */
+  .testwahl.spiel.schr .einst{min-height:calc(286 * var(--u));box-sizing:border-box;align-content:start}   /* Kästen gleich hoch */
+  .testwahl.spiel.schr{align-items:stretch}   /* Bau 4: mit „Stellen“ ist der Stufen-Kasten höher (min-height 194 → 286), die anderen ziehen mit */
   .schwrap{grid-template-columns:1fr 1fr;gap:calc(40 * var(--u));align-items:center}
   .schlinks{justify-self:end}.schrechts{justify-self:start;gap:calc(18 * var(--u))}
-  .schfl{--k:calc(88 * var(--u));padding:calc(18 * var(--u))}
+  .schfl{--k:min(calc(88 * var(--u)),(50vw - 152 * var(--u) - 20px) / var(--sp,4));padding:calc(18 * var(--u))}   /* Bau 4: bis 6 Stellen – die Karte bleibt in ihrer Hälfte */
   .schmeld{min-height:calc(172 * var(--u))}
   .schmeld .rueck{font-size:calc(26 * var(--u));line-height:1.3}
 }
@@ -1034,9 +1039,19 @@ async function addKat(){
 }, true));
 
 /* ---------- Videos in der Liste: Schleife ohne erste und letzte Sekunde (Freddy 22.10.2026) ----------
-   Nur beim Abspielen – die Datei bleibt unverändert. Videos unter 3 Sekunden laufen ganz. */
-function schleifeAnf(v){ return v.duration >= 3 ? 1 : 0; }
-function schleifeEnde(v){ return v.duration >= 3 ? v.duration - 1 : v.duration; }
+   Nur beim Abspielen – die Datei bleibt unverändert. Videos unter 3 Sekunden laufen ganz.
+   Bau 4: Videos mit Ausschnitt aus dem Aufnahme-Helfer (PAKETFELDER.md) laufen nur von „anfang“ bis „ende“, ohne zusätzliches Überspringen;
+   „sicher:false“ heißt ganze Aufnahme. Der Ausschnitt wird je Video-Adresse gemerkt (ausMerken). */
+const AUS_URL = new Map();
+function ausFuer(blob){ for (const e of st.eintraege) if (e.ausschnitt) for (const k of ["gebaerde", "fingeralphabet"]) if (e[k] === blob && e.ausschnitt[k]) return e.ausschnitt[k]; return null; }
+function ausMerken(u, blob){ const a = blob && ausFuer(blob); if (a) AUS_URL.set(u, a); return u; }
+function ausPruefen(a){   // Feld aus dem Paket; Unbrauchbares gilt wie „nicht gemessen“
+  if (!a || typeof a !== "object") return null;
+  if (a.sicher === false) return {anfang:0, ende:Number(a.ende) || 0, dauer:Number(a.dauer) || 0, sicher:false};
+  const an = Number(a.anfang), en = Number(a.ende);
+  return a.sicher === true && Number.isFinite(an) && Number.isFinite(en) && an >= 0 && en > an ? {anfang:an, ende:en, dauer:Number(a.dauer) || 0, sicher:true} : null; }
+function schleifeAnf(v){ const a = AUS_URL.get(v.src); return a ? (a.sicher ? Math.min(a.anfang / 1000, v.duration) : 0) : v.duration >= 3 ? 1 : 0; }
+function schleifeEnde(v){ const a = AUS_URL.get(v.src); return a ? (a.sicher ? Math.min(a.ende / 1000, v.duration) : v.duration) : v.duration >= 3 ? v.duration - 1 : v.duration; }
 document.addEventListener("loadedmetadata", e => {
   const v = e.target;
   if (v && v.tagName === "VIDEO" && v.closest(".player") && schleifeAnf(v)) v.currentTime = schleifeAnf(v);
@@ -1259,6 +1274,7 @@ $("form").addEventListener("submit", async ev => {
     geaendert: jetzt
   });
   delete eintrag.erklaerung_video;   // alter Feldname: steckt schon in erklaerung_medium, sonst ließe sich die Erklärung nicht entfernen
+  ausBehalten(eintrag, alt, {});   // Bau 4: neues oder entferntes Video → sein Ausschnitt fällt weg
   $("save").disabled = true;
   try {
     await store.put(eintrag);
@@ -1419,7 +1435,7 @@ function wzStopp(){   // Medien im Fenster anhalten und ihre Quellen freigeben (
   freeUrls(wzUrls);
 }
 function wzFenster(e){   // Inhalt des Fensters: Gebärde, Erklärung (Video, Bild und/oder Text) oder Fingeralphabet
-  const quelle = b => { const u = URL.createObjectURL(b); wzUrls.push(u); return u; };
+  const quelle = b => { const u = URL.createObjectURL(b); wzUrls.push(u); return ausMerken(u, b); };
   const video = (b, was) => `<div class="player"><video autoplay loop muted playsinline src="${quelle(b)}" aria-label="${was} zu ${esc(e.wort)}"></video></div>`;
   if (WZ.ansicht === "fingeralphabet") return video(e.fingeralphabet, "Fingeralphabet");
   if (WZ.ansicht === "erklaerung"){
@@ -1551,6 +1567,7 @@ async function backupErstellen(){
       const ordner = "eintraege/" + slug(e.wort) + "_" + e.id.slice(0, 8);
       const meta = eintragMeta(e);
       MEDIEN.forEach(k => { const m = medium(e, k); if (m){ const name = k + "." + endung(m); zip.file(ordner + "/" + name, m, {binary:true}); meta.dateien[k] = name; } });
+      ausMeta(e, meta);
       zip.file(ordner + "/eintrag.json", JSON.stringify(meta, null, 2));
       index.push({id:e.id, wort:e.wort, ordner});
     });
@@ -1953,7 +1970,7 @@ function mStufeHtml(){
 }
 /* Übungsmodus (22.10.2026 abends, beide Sammlungen): deutsches Wort (+ Erklärung) sehen → Gebärde selbst machen →
    „Gebärde anzeigen“ → selbst angeben „gewusst“/„nicht gewusst“. Nichts wird gespeichert. */
-const T = {modus:"test", fest:true, mstufe:"woerter", phase:null, art:"gebaerde", quelle:"gesamt", anzahl:25, block:"", fach:"", thema:"", einzeln:new Set(), rb:"z20", rop:"pm", reihen:[2,3,4,5,6,7,8,9,10], unter:false, eins:false, uart:"", rn:0, deck:[], schStufe:1, schKopf:true, schAnz:10,
+const T = {modus:"test", fest:true, mstufe:"woerter", phase:null, art:"gebaerde", quelle:"gesamt", anzahl:25, block:"", fach:"", thema:"", einzeln:new Set(), rb:"z20", rop:"pm", reihen:[2,3,4,5,6,7,8,9,10], unter:false, eins:false, uart:"", rn:0, deck:[], schStufe:1, schStellen:3, schKopf:true, schAnz:10,
   mix:true, astufe:"farbe", sstufe:"0", sdauer:4, sanzahl:5, pstufe:"wahl", richtung:"wg", autoTimer:null,
   woerter:[], i:0, fotoUrl:"", flUrls:[], flKey:"", blitzTimer:null};
 function artikelWort(e){ return (e.artikel ? e.artikel + " " : "") + e.wort; }
@@ -2058,7 +2075,7 @@ function abbrKey(){ return T.phase + "|" + T.i + "|" + T.rn; }   // Nachprüfung
 function frage(){ return !!T.abbrFrage && T.abbrKey === abbrKey() && Date.now() - T.abbrFrage < 5000 && !["ergebnis","start","ueben","uergebnis","rueben","wueben","sergebnis"].includes(T.phase) && !(T.modus === "ueben" && ["satz","pwort"].includes(T.phase)); }
 function tKopf(titel, rechts){ return `<div class="testkopf"><h2 id="testtitel">${titel}</h2><span style="display:flex;gap:12px;align-items:center">${rechts || ""}<button type="button" class="btn ghost" data-t="abbrechen"${frage() ? ' data-sicher="1"' : ""}>${frage() ? (T.phase === "uwort" && T.modus !== "test" ? "Wirklich beenden?" : "Wirklich abbrechen?") : ["ergebnis","start","ueben","uergebnis","sergebnis"].includes(T.phase) ? "Schließen" : (T.phase === "uwort" && T.modus !== "test") || T.phase === "rueben" || T.phase === "wueben" || (T.modus === "ueben" && ["satz","pwort"].includes(T.phase)) ? "Üben beenden" : "Test abbrechen"}</button></span></div>`; }
 function flFrei(){ while (T.flUrls.length) URL.revokeObjectURL(T.flUrls.pop()); }
-function flUrl(blob){ const u = URL.createObjectURL(blob); T.flUrls.push(u); return u; }
+function flUrl(blob){ const u = URL.createObjectURL(blob); T.flUrls.push(u); return ausMerken(u, blob); }
 function stoppeBlitz(){ if (T.blitzTimer){ clearTimeout(T.blitzTimer); T.blitzTimer = null; } }
 
 function renderTest(){
@@ -2380,7 +2397,8 @@ $("testin").addEventListener("change", ev => {
   if (t.name === "rb"){ T.rb = t.value; if (!(T.rop in RBEREICH[T.rb].ops)) T.rop = Object.keys(RBEREICH[T.rb].ops).pop(); renderTest(); return; }
   if (t.name === "rop"){ T.rop = t.value; renderTest(); return; }
   if (t.dataset.reihe){ const z = +t.dataset.reihe; T.reihen = t.checked ? [...new Set([...T.reihen, z])].sort((a, b) => a - b) : T.reihen.filter(x => x !== z); renderTest(); return; }
-  if (t.id === "t-schstufe"){ T.schStufe = +t.value; T.schKopf = T.schStufe < SCHSTUFEN.length; renderTest(); return; }   // in der letzten Stufe fällt die Hilfe H Z E weg (einschaltbar)
+  if (t.id === "t-schstufe"){ T.schStufe = +t.value; T.schKopf = T.schStufe < 7; renderTest(); return; }   // ab „selbst untereinander schreiben“ fällt die Hilfe H Z E weg (einschaltbar), „Nur Ergebnis“ hat kein Gitter
+  if (t.id === "t-schstellen"){ T.schStellen = +t.value; return; }
   if (t.id === "t-schkopf"){ T.schKopf = t.checked; return; }
   if (t.id === "t-schanz"){ T.schAnz = Math.min(20, Math.max(3, parseInt(t.value, 10) || 10)); renderTest(); return; }
   if (t.id === "r-unter"){ T.unter = t.checked; renderTest(); return; }
@@ -2619,55 +2637,60 @@ function sAktion(a, w){
    Üben: Rückmeldung je Schritt, nach 2 Fehlversuchen an einer Stelle die Lösung, nie Sterne (Freddy 02.12.).
    Test: Rückmeldung nach „Prüfen“ – falsche Stellen markiert, mit Grund. Stimmt das Ergebnis, ist die Aufgabe richtig;
    −1 Stern je falscher Ergebnisspalte, Merkziffern zusammen höchstens 1 Stern (Freddy 02.12.).
-   Felder: r = Ergebnis, u = Übertrag, n = neue Zahl oben, i = Eins oben, a/b = abgeschriebene Ziffern; dahinter die Spalte (0 Einer, 1 Zehner, 2 Hunderter). */
+   Felder: r = Ergebnis, u = Übertrag, n = neue Zahl oben, i = Eins oben, a/b = abgeschriebene Ziffern; dahinter die Spalte (0 Einer, 1 Zehner, … 5 Hunderttausender).
+   Bau 4 (Freddy 03.12.): Stellen 3–6 wählt die Lehrkraft (e.n). Erste Zahl so lang, zweite gleich lang oder kürzer; Ergebnis nie länger, bei Minus auch kürzer (führende 0 gilt). */
 const SCHSTUFEN = [   // Reihenfolge und Inhalt der 8 Stufen: eine Schwierigkeit je Stufe
-  {name:"Plus ohne Übertrag", op:"+", ueb:[0, 0]},
-  {name:"Plus mit einem Übertrag", op:"+", ueb:[1, 1]},
-  {name:"Plus mit zwei Überträgen", op:"+", ueb:[2, 2]},
-  {name:"Minus ohne Entbündeln", op:"-", ueb:[0, 0]},
-  {name:"Minus mit einmal Entbündeln", op:"-", ueb:[1, 1]},
-  {name:"Minus mit zweimal Entbündeln", op:"-", ueb:[2, 2]},
-  {name:"Minus mit Null in der Mitte", op:"-", ueb:[2, 2], nullMitte:true},
-  {name:"Selbst untereinander schreiben", op:"pm", ueb:[0, 2], waag:true, kurz:true}];
-const SCHSP = ["Einer", "Zehner", "Hunderter"], SCHSP1 = ["E", "Z", "H"], SCHN = 3;
+  {name:"Plus ohne Übertrag", op:"+", ueb:"ohne"},
+  {name:"Plus mit Übertrag", op:"+", ueb:"mit"},
+  {name:"Minus ohne Entbündeln", op:"-", ueb:"ohne"},
+  {name:"Minus mit Entbündeln", op:"-", ueb:"mit"},
+  {name:"Minus mit Null in der Mitte", op:"-", ueb:"null"},
+  {name:"Plus und Minus gemischt", op:"pm"},
+  {name:"Selbst untereinander schreiben", op:"pm", waag:true},
+  {name:"Nur Ergebnis", op:"pm", nur:true}];   // Aufgabe nur waagrecht, auf Papier gerechnet
+const SCHSP = ["Einer", "Zehner", "Hunderter", "Tausender", "Zehntausender", "Hunderttausender"], SCHSP1 = ["E", "Z", "H", "T", "ZT", "HT"];
 function schZ(n, c){ return Math.floor(n / Math.pow(10, c)) % 10; }
-function schUebertraege(a, b, op){ let u = 0, k = 0; for (let c = 0; c < SCHN; c++){ u = (op === "+" ? schZ(a, c) + schZ(b, c) + u >= 10 : schZ(a, c) - schZ(b, c) - u < 0) ? 1 : 0; k += u; } return k; }
-function schAufgabe(stufe){
-  const S = SCHSTUFEN[stufe - 1], op = S.op === "pm" ? (Math.random() < .5 ? "+" : "-") : S.op, kurz = S.kurz && Math.random() < .5;   // kurz: verschieden viele Stellen
+function schUebertraege(a, b, op, n){ let u = 0, k = 0; for (let c = 0; c < n; c++){ u = (op === "+" ? schZ(a, c) + schZ(b, c) + u >= 10 : schZ(a, c) - schZ(b, c) - u < 0) ? 1 : 0; k += u; } return k; }
+function schAufgabe(stufe, n){
+  const S = SCHSTUFEN[stufe - 1]; n = n || 3;
   for (;;){
-    let a = zufall(100, 999), b = zufall(100, 999);
-    if (kurz){ b = zufall(10, 99); if (op === "+" && Math.random() < .5) [a, b] = [b, a]; }
-    const l = op === "+" ? a + b : a - b, k = schUebertraege(a, b, op);
-    if (l < 100 || l > 999 || k < S.ueb[0] || k > S.ueb[1]) continue;   // Ergebnis immer dreistellig
-    if (op === "-" && !S.waag && !!S.nullMitte !== (schZ(a, 1) === 0)) continue;   // Null in der Mitte nur in ihrer Stufe
-    if (S.nullMitte && schZ(a, 0) >= schZ(b, 0)) continue;
-    return {id:"s" + Math.random().toString(36).slice(2), wort:a + " " + RZ[op] + " " + b, a, b, rop:op, loesung:l, stufe, waag:!!S.waag, merk:S.ueb[1] > 0, artikel:""};
+    const op = S.op === "pm" ? (Math.random() < .5 ? "+" : "-") : S.op, lb = zufall(1, n);   // zweite Zahl: 1 bis n Stellen (Freddy 07.12.)
+    const a = zufall(Math.pow(10, n - 1), Math.pow(10, n) - 1), b = zufall(Math.pow(10, lb - 1), Math.pow(10, lb) - 1), l = op === "+" ? a + b : a - b;
+    if (l <= 0 || l >= Math.pow(10, n)) continue;   // nie negativ, nie länger als eingestellt
+    const e = {id:"s" + Math.random().toString(36).slice(2), wort:a + " " + RZ[op] + " " + b, a, b, n, rop:op, loesung:l, stufe, waag:!!S.waag, nur:!!S.nur, merk:S.ueb !== "ohne" && !S.nur, artikel:""};
+    const k = schUebertraege(a, b, op, n), kette = op === "-" && schSchritte(e).some(x => x.kette);   // kette: Entbündeln über eine Null in der Mitte
+    if (S.ueb === "ohne" ? k > 0 : S.ueb === "mit" ? !k || kette : S.ueb === "null" ? !kette : false) continue;
+    return e;
   }
 }
 /* Schritte einer Aufgabe in Rechenrichtung. n = neue Zahl über der Ziffer, i = „Eins oben“; kette: Eins steht bei der Null in der Mitte und wird gleich weitergegeben */
 function schSchritte(e){
-  const s = [];
-  if (e.rop === "+"){ let u = 0; for (let c = 0; c < SCHN; c++){ const x = schZ(e.a, c) + schZ(e.b, c) + u; s.push({f:"r" + c, soll:x % 10}); u = x >= 10 ? 1 : 0; if (u) s.push({f:"u" + (c + 1), soll:1}); } return s; }
-  const o = [0, 1, 2].map(c => schZ(e.a, c));
-  for (let c = 0; c < SCHN; c++){
+  const s = [], N = e.n;
+  if (e.rop === "+"){ let u = 0; for (let c = 0; c < N; c++){ const x = schZ(e.a, c) + schZ(e.b, c) + u; s.push({f:"r" + c, soll:x % 10}); u = x >= 10 ? 1 : 0; if (u) s.push({f:"u" + (c + 1), soll:1}); } return s; }
+  const o = [...Array(N)].map((x, c) => schZ(e.a, c)), L = String(e.loesung).length;
+  for (let c = 0; c < N; c++){
     if (o[c] < schZ(e.b, c)){
       let h = c + 1; while (o[h] === 0) h++;
       for (let x = h; x > c; x--){ o[x]--; s.push({f:"n" + x, soll:o[x], fuer:c}); o[x - 1] += 10; s.push({f:"i" + (x - 1), soll:1, fuer:c, kette:x - 1 > c}); }
     }
-    s.push({f:"r" + c, soll:o[c] - schZ(e.b, c), oben:o[c]});
+    s.push({f:"r" + c, soll:o[c] - schZ(e.b, c), oben:o[c], vorn:c >= L});   // vorn: führende 0 im Ergebnis, leer oder 0 gilt
   }
   return s;
 }
+function schSpalten(e){ return [...Array(e.n)].map((x, i) => e.n - 1 - i); }   // links nach rechts: n-1 … 0
+function schAbf(e){ return ["a", "b"].flatMap(x => schSpalten(e).map(c => x + c)); }   // Felder zum Abschreiben (Stufe 7)
 function schSoll(e){ const m = {}; schSchritte(e).forEach(x => { m[x.f] = String(x.soll); });
-  if (e.waag) for (let c = 0; c < SCHN; c++){ m["a" + c] = c < String(e.a).length ? String(schZ(e.a, c)) : ""; m["b" + c] = c < String(e.b).length ? String(schZ(e.b, c)) : ""; }
+  if (e.waag) for (let c = 0; c < e.n; c++){ m["a" + c] = c < String(e.a).length ? String(schZ(e.a, c)) : ""; m["b" + c] = c < String(e.b).length ? String(schZ(e.b, c)) : ""; }
   return m; }
-function schSpalte(f){ return +f[1]; }
+/* stimmt ein Feld? Vorn darf leer oder 0 stehen: beim Abschreiben (018 = 18) und im Ergebnis bei Minus */
+function schPasst(e, f, hat, soll){ return hat === soll || (/^[ab]/.test(f) && soll === "" && hat === "0") || (f[0] === "r" && soll === "0" && hat === "" && schSpalte(f) >= String(e.loesung).length); }
+function schSpalte(f){ return +f.slice(1); }
 /* Feld, das zuerst gefragt wird, wenn Spalte c dran ist: Plus Übertrag der Spalte, Minus neue Zahl der Spalte links davon */
-function schVorfeld(e, c){ if (!e.merk) return ""; return e.rop === "+" ? (c > 0 ? "u" + c : "") : (c < SCHN - 1 ? "n" + (c + 1) : ""); }
+function schVorfeld(e, c){ if (!e.merk) return ""; return e.rop === "+" ? (c > 0 ? "u" + c : "") : (c < e.n - 1 ? "n" + (c + 1) : ""); }
 function schObenWert(w, c){ return w.f["n" + c] ? (w.f["i" + c] && w.ort[c] === "n" ? "1" : "") + w.f["n" + c] : (w.f["i" + c] ? "1" : "") + schZ(w.e.a, c); }
 /* ---- Üben: eine Eingabe, sofort geprüft ---- */
 function schNaechstes(w){   // nächstes Feld nach einem erledigten Schritt
-  const e = w.e, da = x => w.f[x.f] || (x.kette && w.f["n" + schSpalte(x.f)]);   // steht die 9 über der Null schon da, ist die Eins dort nicht nötig (wie im Test)
+  const e = w.e, da = x => w.f[x.f] || (x.kette && w.f["n" + schSpalte(x.f)]) || x.vorn;   // steht die 9 über der Null schon da, ist die Eins dort nicht nötig (wie im Test); führende 0 muss nicht hin
   while (w.pos < w.plan.length && da(w.plan[w.pos])) w.pos++;
   if (w.pos >= w.plan.length){ w.fertig = true; w.akt = ""; w.ok = true; return; }
   const p = w.plan[w.pos], c = p.fuer !== undefined ? p.fuer : schSpalte(p.f);
@@ -2691,7 +2714,7 @@ function schLoesText(w, f){
   const x = e.rop === "+" ? schZ(e.a, c) + schZ(e.b, c) + (+w.f["u" + c] || 0) : +schObenWert(w, c) - schZ(e.b, c);
   return schRechnung(w, c) + " = " + x + ".";
 }
-const SCHDAT = ["Einern", "Zehnern", "Hundertern"];
+const SCHDAT = ["Einern", "Zehnern", "Hundertern", "Tausendern", "Zehntausendern", "Hunderttausendern"];
 function schObenVor(w, c){ const i = w.f["i" + c] && w.ort[c] === "a" ? "1" : ""; return i + schZ(w.e.a, c) + " " + SCHSP[c]; }
 function schGrundErg(w, c, d){   // Erklärung zu einer falschen Ergebnis-Ziffer, ohne die Lösung zu nennen
   const e = w.e, A = schZ(e.a, c), B = schZ(e.b, c);
@@ -2703,14 +2726,14 @@ function schGrundErg(w, c, d){   // Erklärung zu einer falschen Ergebnis-Ziffer
   if (A < B && d === B - A) return `Du hast ${B} − ${A} gerechnet. Es heißt ${schRechnung(w, c)}.`;
   return `Rechne nochmal: ${schRechnung(w, c)}.`;
 }
-function schGehtNicht(w, c, d){ const o = +schObenWert(w, c), B = schZ(w.e.b, c), null0 = w.pos < w.plan.length && schSpalte(w.plan[w.pos].f) > c + 1;
-  const hol = null0 ? `Bei den ${SCHDAT[c + 1]} steht 0: Hole zuerst einen ${SCHSP[c + 2]}.` : `Hole einen ${SCHSP[c + 1]}.`;
+function schGehtNicht(w, c, d){ const o = +schObenWert(w, c), B = schZ(w.e.b, c), h = w.pos < w.plan.length ? schSpalte(w.plan[w.pos].f) : c + 1, null0 = h > c + 1;
+  const hol = null0 ? `Bei den ${SCHDAT.slice(c + 1, h).join(" und ")} steht 0: Hole zuerst einen ${SCHSP[h]}.` : `Hole einen ${SCHSP[c + 1]}.`;   // auch mehrere Nullen (5003 − 128)
   return (d === B - o ? `Du hast ${B} − ${o} gerechnet. ` : "") + `${o} − ${B} geht nicht. ${hol}`; }
 function schTasteUeben(w, k){
   const e = w.e;
   if (w.schreib) return schTasteSchreib(w, k, true);
   if (k[0] === "s"){ const f = k.slice(2), c = schSpalte(f), p = w.plan[w.pos], dran = p.fuer !== undefined ? p.fuer : schSpalte(p.f);   // Feld angetippt
-    if (f === w.akt || w.f[f] || SCHABF.includes(f)) return;
+    if (f === w.akt || w.f[f] || /^[ab]/.test(f)) return;
     if (f === "r" + dran){ w.akt = f; return; }
     if (f === schVorfeld(e, dran) || f === p.f){ w.akt = f; return; }
     if (f[0] === "i" && (c === dran || (w.f["n" + c] && w.plan.some(x => x.f === f && x.kette)))) return;   // noch nicht dran bzw. nicht mehr nötig
@@ -2751,67 +2774,70 @@ function schFehlt(w, c, d){   // Übertrag oder Entbündeln fehlt bzw. ist falsc
   const x = schObenZahl(w, schSpalte(f));
   return schFehler(w, f, d === schZ(w.e.b, c) - schObenZahl(w, c) ? schGehtNicht(w, c, d) : `${schObenZahl(w, c)} − ${schZ(w.e.b, c)} geht nicht. Hole einen ${SCHSP[schSpalte(f)]}: ${x} − 1 steht oben.`, p.soll);
 }
-/* ---- Aufgabe selbst untereinander schreiben (Stufe 8) ---- */
-const SCHABF = ["a2", "a1", "a0", "b2", "b1", "b0"];
+/* ---- Aufgabe selbst untereinander schreiben (Stufe 7) ---- */
 /* Plus: auch mit vertauschten Summanden abgeschrieben ist richtig (Freddy 02.12.) – es gilt die Anordnung, die besser zum Geschriebenen passt */
 function schAnord(w){
   const e = w.e; if (!e.waag || e.rop !== "+") return e;
-  const t = Object.assign({}, e, {a:e.b, b:e.a}), n = x => { const s = schSoll(x); return SCHABF.filter(f => (w.f[f] || "") !== s[f]).length + (schVerschoben({e:x, f:w.f}) ? -9 : 0); };
+  const t = Object.assign({}, e, {a:e.b, b:e.a}), n = x => { const s = schSoll(x); return schAbf(x).filter(f => !schPasst(x, f, w.f[f] || "", s[f])).length + (schVerschoben({e:x, f:w.f}) ? -99 : 0); };
   return n(t) < n(e) ? t : e;
 }
-function schSchreibOk(w){ const s = schSoll(w.e); return SCHABF.every(f => (w.f[f] || "") === s[f]); }
+function schSchreibFalsch(w){ const s = schSoll(w.e); return schAbf(w.e).filter(f => !schPasst(w.e, f, w.f[f] || "", s[f])); }
+function schSchreibOk(w){ return !schSchreibFalsch(w).length; }
 function schTasteSchreib(w, k, ueben){
-  if (k[0] === "s"){ const f = k.slice(2); if (SCHABF.includes(f)) w.akt = f; return; }
-  if (k === "del"){ if (w.f[w.akt]) w.f[w.akt] = ""; else { const i = SCHABF.indexOf(w.akt); if (i > 0){ w.akt = SCHABF[i - 1]; w.f[w.akt] = ""; } } w.rot = ""; return; }
-  if (/^\d$/.test(k)){ w.f[w.akt] = k; w.rot = ""; const i = SCHABF.indexOf(w.akt); if (i < 5) w.akt = SCHABF[i + 1]; return; }
+  const ABF = schAbf(w.e);
+  if (k[0] === "s"){ const f = k.slice(2); if (ABF.includes(f)) w.akt = f; return; }
+  if (k === "del"){ if (w.f[w.akt]) w.f[w.akt] = ""; else { const i = ABF.indexOf(w.akt); if (i > 0){ w.akt = ABF[i - 1]; w.f[w.akt] = ""; } } w.rot = ""; return; }
+  if (/^\d$/.test(k)){ w.f[w.akt] = k; w.rot = ""; const i = ABF.indexOf(w.akt); if (i < ABF.length - 1) w.akt = ABF[i + 1]; return; }
   if (k !== "ok") return;
   if (!ueben){ w.schreib = false; w.akt = schVorfeld(w.e, 0) || "r0"; return; }
-  const n = SCHABF.filter(f => w.f[f]).length, lueckig = n < String(w.e.a).length + String(w.e.b).length;
+  const n = ABF.filter(f => w.f[f]).length, lueckig = n < String(w.e.a).length + String(w.e.b).length;
   if (!n){ w.meld = {t:"Schreib beide Zahlen ganz ab."}; return; }   // noch nichts geschrieben: kein Versuch
   w.e = schAnord(w);
   if (schSchreibOk(w)){ w.schreib = false; w.meld = null; w.rotF = null; schNaechstes(w); return; }
-  const s = schSoll(w.e), falsch = SCHABF.filter(f => (w.f[f] || "") !== s[f]);
+  const s = schSoll(w.e), falsch = schSchreibFalsch(w);
   w.fehl.ab = (w.fehl.ab || 0) + 1;
-  if (w.fehl.ab >= 2){ SCHABF.forEach(f => { w.f[f] = s[f]; }); falsch.forEach(f => { w.zeigt[f] = true; }); w.schreib = false; w.rotF = null; schNaechstes(w); w.meld = {nein:true, t:"So stehen die Zahlen richtig untereinander."}; return; }
+  if (w.fehl.ab >= 2){ ABF.forEach(f => { w.f[f] = s[f]; }); falsch.forEach(f => { w.zeigt[f] = true; }); w.schreib = false; w.rotF = null; schNaechstes(w); w.meld = {nein:true, t:"So stehen die Zahlen richtig untereinander."}; return; }
   w.rotF = falsch; w.akt = falsch[0];
   w.meld = {nein:true, t:lueckig ? "Schreib beide Zahlen ganz ab." : schVerschoben(w) ? "Falsche Spalte: Einer unter Einer, Zehner unter Zehner." : "Eine Ziffer stimmt nicht. Vergleiche mit der Aufgabe."};
 }
-function schReihe(w, x){ return [2, 1, 0].map(c => w.f[x + c] || "").join(""); }
+function schReihe(w, x){ return schSpalten(w.e).map(c => w.f[x + c] || "").join("").replace(/^0+(?=\d)/, ""); }   // 018 = 18
 function schVerschoben(w){ return schReihe(w, "a") === String(w.e.a) && schReihe(w, "b") === String(w.e.b); }
 /* ---- Test: frei eintragen, am Ende der Aufgabe prüfen ---- */
 function schFelder(e){ // alle Eingabefelder in Pfeiltasten-Reihenfolge
-  const l = []; if (e.waag) l.push(...SCHABF);
-  for (let c = 0; c < SCHN; c++){ if (e.merk){ if (e.rop === "+"){ if (c) l.push("u" + c); } else { if (c < 2) l.push("n" + (c + 1)); if (c < 2) l.push("i" + c); } } l.push("r" + c); }
+  const l = []; if (e.waag) l.push(...schAbf(e));
+  for (let c = 0; c < e.n; c++){ if (e.merk){ if (e.rop === "+"){ if (c) l.push("u" + c); } else { if (c < e.n - 1) l.push("n" + (c + 1)); if (c < e.n - 1) l.push("i" + c); } } l.push("r" + c); }
   return l;
 }
 function schTasteTest(w, k){
   const e = w.e, F = schFelder(e);
   if (w.schreib && !(k[0] === "s")) return schTasteSchreib(w, k, false);
-  if (k[0] === "s"){ const f = k.slice(2); w.akt = f; w.schreib = SCHABF.includes(f); return; }
+  if (k[0] === "s"){ const f = k.slice(2); w.akt = f; w.schreib = /^[ab]/.test(f); return; }
   const f = w.akt, c = schSpalte(f), i = F.indexOf(f);
-  if (k === "del"){ if (w.f[f]) w.f[f] = ""; else if (i > 0){ w.akt = F[i - 1]; w.schreib = SCHABF.includes(w.akt); } return; }
-  if (k === "ok"){ if (f[0] === "n" && !w.f[f]) w.akt = "r" + (c - 1); else if (f[0] === "r" && c < SCHN - 1) w.akt = schVorfeld(e, c + 1) || "r" + (c + 1); else if (i < F.length - 1) w.akt = F[i + 1]; return; }
+  if (k === "del"){ if (w.f[f]) w.f[f] = ""; else if (i > 0){ w.akt = F[i - 1]; w.schreib = /^[ab]/.test(w.akt); } return; }
+  if (k === "ok"){ if (f[0] === "n" && !w.f[f]) w.akt = "r" + (c - 1); else if (f[0] === "r" && c < e.n - 1) w.akt = schVorfeld(e, c + 1) || "r" + (c + 1); else if (i < F.length - 1) w.akt = F[i + 1]; return; }
   if (!/^\d$/.test(k)) return;
   if ((f[0] === "i" || f[0] === "u") && k !== "1"){ w.akt = "r" + c; return schTasteTest(w, k); }   // hier passt nur die 1 – andere Ziffern gehören ins Ergebnis
   schSetz(w, f, k);
-  if (f[0] === "r") w.akt = c < SCHN - 1 ? (schVorfeld(e, c + 1) && !w.f[schVorfeld(e, c + 1)] ? schVorfeld(e, c + 1) : "r" + (c + 1)) : f;
+  if (f[0] === "r") w.akt = c < e.n - 1 ? (schVorfeld(e, c + 1) && !w.f[schVorfeld(e, c + 1)] ? schVorfeld(e, c + 1) : "r" + (c + 1)) : f;
   else if (f[0] === "u") w.akt = "r" + c;
   else if (f[0] === "n") w.akt = "i" + (c - 1);
   else if (f[0] === "i") w.akt = c > 0 && !w.f["n" + c] && !w.f["r" + (c - 1)] ? "n" + c : "r" + c;   // Eins bei der Null in der Mitte: gleich weitergeben
 }
-function schVoll(w){ return [0, 1, 2].every(c => w.f["r" + c]); }
+/* Prüfen geht, wenn das Ergebnis von den Einern an lückenlos dasteht; bei Plus ganz (es hat immer alle Stellen), bei Minus darf vorn leer bleiben */
+function schVoll(w){ if (w.e.nur) return !!w.eingabe; const r = [...Array(w.e.n)].map((x, c) => !!w.f["r" + c]), bis = r.lastIndexOf(true);
+  return r[0] && r.slice(0, bis + 1).every(Boolean) && (w.e.rop === "-" || bis === w.e.n - 1); }
 function schPruefe(e, f, ort){   // → [{f, g, t}] falsche Stellen mit Grund; g = Rang: 0 Abschreiben, 1 kleiner minus größer, 2 Übertrag/neue Zahl vergessen, 3 verrechnet, 4 Merkfeld
   const s = schSoll(e), aus = [], w = {e, f, ort:ort || {}}, r = c => f["r" + c] || "", wert = x => f[x] || "";
-  if (e.waag){ const fal = SCHABF.filter(x => wert(x) !== s[x]); if (fal.length) fal.forEach(x => aus.push({f:x, g:0, t:schVerschoben(w) ? "Falsche Spalte: Einer unter Einer, Zehner unter Zehner." : "Beim Abschreiben stimmt eine Ziffer nicht."})); }
+  if (e.waag){ const fal = schAbf(e).filter(x => !schPasst(e, x, wert(x), s[x])); if (fal.length) fal.forEach(x => aus.push({f:x, g:0, t:schVerschoben(w) ? "Falsche Spalte: Einer unter Einer, Zehner unter Zehner." : "Beim Abschreiben stimmt eine Ziffer nicht."})); }
   const kette = {}; schSchritte(e).forEach(x => { if (x.kette) kette[x.f] = true; });
-  for (let c = 0; c < SCHN; c++){
+  for (let c = 0; c < e.n; c++){
     const A = schZ(e.a, c), B = schZ(e.b, c);
     if (e.merk) ["u", "n", "i"].forEach(t => { const x = t + c, soll = s[x] || "", hat = wert(x); if (hat === soll) return;
       if (t === "i" && kette[x] && !hat && wert("n" + c)) return;   // „40 Zehner − 1 = 39“ in einem Schritt ist auch richtig
       if (soll === "" && hat === "0") { if (t === "u") return; }
       aus.push({f:x, g:4, leer:!!soll && !hat, t:t === "u" ? (soll ? `Übertrag vergessen bei den ${SCHDAT[c]}.` : `Bei den ${SCHDAT[c]} gibt es keinen Übertrag.`)
         : soll && !hat ? `Entbündeln vergessen: ${t === "n" ? "neue Zahl über den " + SCHDAT[c] : "Eins oben bei den " + SCHDAT[c]}.` : soll ? `Die neue Zahl über den ${SCHDAT[c]} stimmt nicht.` : `Bei den ${SCHDAT[c]} musst du nichts ändern.`}); });
-    if (r(c) === s["r" + c]) continue;
+    if (schPasst(e, "r" + c, r(c), s["r" + c])) continue;
     const d = r(c) === "" ? -1 : +r(c); let t, g = 3;
     if (e.rop === "+"){ const u = +(s["u" + c] || 0); t = u && d === (A + B) % 10 ? `Übertrag vergessen: ${A} + ${B} + 1.` : `${SCHSP[c]}: ${A} + ${B}${u ? " + 1" : ""} = ${A + B + u}.`; if (u && d === (A + B) % 10) g = 2; }
     else { const st = schSchritte(e).find(x => x.f === "r" + c);
@@ -2821,6 +2847,7 @@ function schPruefe(e, f, ort){   // → [{f, g, t}] falsche Stellen mit Grund; g
   return aus;
 }
 function schPruefen(w){
+  if (w.e.nur){ const z = w.eingabe || ""; for (let c = 0; c < w.e.n; c++) w.f["r" + c] = c < z.length ? z[z.length - 1 - c] : ""; }   // Stufe 8: Zahl rechtsbündig in die Spalten
   w.falsch = schPruefe(schAnord(w), w.f, w.ort); w.ok = !w.falsch.some(x => x.f[0] === "r"); w.fertig = true; w.geprueft = Date.now(); w.wahl = "x"; w.akt = ""; w.schreib = false;
   const erg = w.falsch.filter(x => x.f[0] === "r").map(x => schSpalte(x.f)), merk = w.falsch.some(x => x.g === 4 && !erg.includes(schSpalte(x.f)));   // Merkziffer in einer schon falschen Spalte kostet nicht noch einmal
   w.sterne = Math.max(0, 3 - erg.length - (w.falsch.some(x => x.g === 0) ? 1 : 0) - (merk ? 1 : 0));
@@ -2839,29 +2866,42 @@ function schGruende(w, max){
 }
 function schSterne(w){ return w.fertig ? w.sterne : 0; }
 /* ---- Anzeige ---- */
-function schNeu(e){ const w = {e, ansicht:"schrift", f:{}, ort:{}, fehl:{}, weg:{}, zeigt:{}, sterne:3, pos:0, plan:schSchritte(e), akt:"", rot:"", meld:null, fertig:false, ok:false, wahl:null, schreib:e.waag, falsch:[]};
-  if (e.waag) w.akt = "a2"; else w.akt = schVorfeld(e, 0) || "r0";
-  if (T.modus === "ueben" && !e.waag) schNaechstes(w);
+function schNeu(e){ const w = {e, ansicht:"schrift", f:{}, ort:{}, fehl:{}, weg:{}, zeigt:{}, sterne:3, pos:0, plan:schSchritte(e), akt:"", rot:"", meld:null, fertig:false, ok:false, wahl:null, schreib:e.waag, falsch:[], eingabe:""};
+  if (e.nur) w.akt = ""; else if (e.waag) w.akt = "a" + (e.n - 1); else w.akt = schVorfeld(e, 0) || "r0";
+  if (T.modus === "ueben" && !e.waag && !e.nur) schNaechstes(w);
   return w; }
+/* Stufe 8 „Nur Ergebnis“: gerechnet wird auf Papier, eingetippt nur die Zahl. Üben: nach 2 Fehlversuchen die Lösung. Test: OK prüft wie „Prüfen“. */
+function schTasteNur(w, k){
+  const z = w.eingabe || "";
+  if (/^\d$/.test(k)){ if (z.length < w.e.n) w.eingabe = z + k; w.meld = null; return; }
+  if (k === "del"){ w.eingabe = z.slice(0, -1); return; }
+  if (k !== "ok" || !z) return;
+  if (T.modus !== "ueben"){ schPruefen(w); if (!w.falsch.length) autoWeiter(w); return; }
+  if (+z === w.e.loesung){ w.fertig = w.ok = true; w.meld = null; return; }
+  w.fehl.nur = (w.fehl.nur || 0) + 1;
+  if (w.fehl.nur >= 2){ w.eingabe = String(w.e.loesung); w.zeigt.nur = true; w.fertig = true; w.meld = {nein:true, t:"Die Lösung: " + w.e.wort + " = " + w.e.loesung + "."}; }
+  else { w.eingabe = ""; w.meld = {nein:true, t:"Stimmt nicht. Rechne nochmal."}; }
+}
 function schTaste(w, k){
   const fo = document.activeElement; if (fo && fo.dataset && fo.dataset.t === "abbrechen") fo.blur();   // wer weitertippt, drückt mit Enter nicht mehr „beenden“
   if (!w || w.fertig) return;
-  if (k === "del" && T.modus === "ueben" && !w.schreib) return;   // Üben prüft jede Ziffer sofort
-  T.modus === "ueben" ? schTasteUeben(w, k) : schTasteTest(w, k);
+  if (w.e.nur) schTasteNur(w, k);
+  else if (k === "del" && T.modus === "ueben" && !w.schreib) return;   // Üben prüft jede Ziffer sofort
+  else T.modus === "ueben" ? schTasteUeben(w, k) : schTasteTest(w, k);
   if (w.fertig) renderTest(); else schAnzeige(w);
 }
 function schText(w, f){ return w.f[f] || ""; }
 function schFeldKlasse(w, f){
   const fa = w.falsch.some(x => x.f === f), rot = w.rot === f || (w.rotF && w.rotF.includes(f));
-  return "schf schf-" + f[0] + (w.akt === f ? " an" : "") + (fa || rot ? " nein" : w.zeigt[f] ? " loes" : w.fertig && w.f[f] ? " ja" : w.f[f] && T.modus === "ueben" && !w.schreib && !SCHABF.includes(f) ? " ja" : "") + (w.f[f] ? " voll" : "");
+  return "schf schf-" + f[0] + (w.akt === f ? " an" : "") + (fa || rot ? " nein" : w.zeigt[f] ? " loes" : w.fertig && w.f[f] ? " ja" : w.f[f] && T.modus === "ueben" && !w.schreib && !/^[ab]/.test(f) ? " ja" : "") + (w.f[f] ? " voll" : "");
 }
 function schAria(w, f){ const n = {r:"Ergebnis", u:"Übertrag", n:"Neue Zahl oben", i:"Eins oben", a:"Erste Zahl", b:"Zweite Zahl"}[f[0]]; return n + " " + SCHSP[schSpalte(f)] + ": " + (w.f[f] || "leer"); }
-function schGesperrt(w, f){ return f[0] === "i" && w.schreib && !w.f[f]; }   // beim Abschreiben deckt das leere „Eins oben“ keine Ziffer zu
+function schGesperrt(w, f){ return f[0] === "i" && w.schreib && !w.f[f] && schAbf(w.e).filter(x => w.f[x]).length < String(w.e.a).length + String(w.e.b).length; }   // beim Abschreiben deckt das leere „Eins oben“ keine Ziffer zu; stehen beide Zahlen da, geht es auch ohne OK (K1)
 function schFeld(w, f, extra){ return `<button type="button" class="${schFeldKlasse(w, f)}${extra || ""}" data-z="s:${f}" aria-label="${schAria(w, f)}" ${w.fertig || schGesperrt(w, f) ? "disabled" : ""}><span>${schText(w, f)}</span></button>`; }
 function schIKlasse(w, c, wo){ const ort = w.f["i" + c] ? w.ort[c] : (w.f["n" + c] ? "n" : "a"); return ort === wo; }
 function schGitter(w){
-  const e = w.e, plus = e.rop === "+", sp = [2, 1, 0], zei = (kl, zellen) => `<div class="schz ${kl}">${zellen.join("")}</div>`, leer = `<div class="schk"></div>`;
-  const ein = c => !plus && e.merk && c < 2;
+  const e = w.e, plus = e.rop === "+", sp = schSpalten(e), zei = (kl, zellen) => `<div class="schz ${kl}">${zellen.join("")}</div>`, leer = `<div class="schk"></div>`;
+  const ein = c => !plus && e.merk && c < e.n - 1;
   const kopf = T.schKopf ? zei("kopf", [leer].concat(sp.map(c => `<div class="schk">${SCHSP1[c]}</div>`))) : "";
   const oben = !plus && e.merk ? zei("oben", [leer].concat(sp.map(c => `<div class="schk">${ein(c) && c > 0 ? schFeld(w, "i" + c, " wo-n").replace("<button", `<button data-wo="n" ${schIKlasse(w, c, "n") ? "" : "hidden"}`) : ""}${c > 0 ? schFeld(w, "n" + c) : ""}</div>`))) : "";
   const ziff = (x, n, c) => e.waag ? schFeld(w, x + c) : c < String(n).length ? `<span class="ziff" data-zi="${x + c}">${schZ(n, c)}</span>` : "";
@@ -2872,8 +2912,8 @@ function schGitter(w){
   return `<div class="sch" role="group" aria-label="${esc(e.wort)}">${kopf}${oben}${za}${zb}${ue}${er}</div>`;
 }
 function schAnzeige(w){   // nur die Anzeige ändern – Knöpfe bleiben stehen (iPad: kein Tipp geht verloren)
-  const G = document.querySelector("#t-flaeche .sch"); if (!G){ renderTest(); return; }
-  G.querySelectorAll("button[data-z]").forEach(b => { const f = b.dataset.z.slice(2), wo = b.dataset.wo;
+  const G = document.querySelector(w.e.nur ? "#t-flaeche .schnur" : "#t-flaeche .sch"); if (!G){ renderTest(); return; }
+  if (w.e.nur) G.innerHTML = schNurText(w); else G.querySelectorAll("button[data-z]").forEach(b => { const f = b.dataset.z.slice(2), wo = b.dataset.wo;
     const kl = schFeldKlasse(w, f) + (wo ? " wo-" + wo : ""); if (b.className !== kl) b.className = kl;
     const s = b.firstChild; if (s.textContent !== schText(w, f)) s.textContent = schText(w, f);
     b.setAttribute("aria-label", schAria(w, f)); if (wo){ b.hidden = !schIKlasse(w, schSpalte(f), wo); b.disabled = schGesperrt(w, f); } });
@@ -2881,11 +2921,11 @@ function schAnzeige(w){   // nur die Anzeige ändern – Knöpfe bleiben stehen 
   $("t-unter").innerHTML = schMeld(w); if (T.modus !== "ueben") $("t-stern").innerHTML = schSternHtml(w);
   const p = document.querySelector('[data-t="schpruefen"]'); if (p) p.disabled = !schVoll(w);
 }
-function schStriche(w){ [0, 1, 2].forEach(c => { const z = document.querySelector(`#t-flaeche [data-zi="a${c}"]`) || document.querySelector(`#t-flaeche .sch .schf-a[data-z="s:a${c}"]`); if (z) z.classList.toggle("durch", !!w.f["n" + c]);
+function schStriche(w){ if (w.e.nur) return; schSpalten(w.e).forEach(c => { const z = document.querySelector(`#t-flaeche [data-zi="a${c}"]`) || document.querySelector(`#t-flaeche .sch .schf-a[data-z="s:a${c}"]`); if (z) z.classList.toggle("durch", !!w.f["n" + c]);
   const i = document.querySelector(`#t-flaeche [data-z="s:i${c}"][data-wo="a"]`); if (i) i.classList.toggle("durch", !!w.f["n" + c]); }); }
 function schMeld(w){
   if (w.fertig && T.modus !== "ueben") { const g = schGruende(w, 3).map(esc).join("<br>"); return w.ok ? (g ? `<p class="hint">${g}</p>` : "") : `<p class="rueck nein">${g}</p><p class="hint schloes">Richtig: ${esc(w.e.wort)} = ${w.e.loesung}</p>`; }
-  if (!w.meld && !w.fertig){ const t = w.schreib ? "Schreib die Zahlen untereinander. Dann OK." : w.akt[0] === "u" ? "Übertrag? Wenn keiner: OK." : w.akt[0] === "n" ? "Neue Zahl oben? Wenn nicht nötig: OK." : w.akt[0] === "i" ? "Eins oben" : ""; return t ? `<p class="hint">${t}</p>` : ""; }
+  if (!w.meld && !w.fertig){ const t = w.e.nur ? "" : w.schreib ? "Schreib die Zahlen untereinander. Dann OK." : w.akt[0] === "u" ? "Übertrag? Wenn keiner: OK." : w.akt[0] === "n" ? "Neue Zahl oben? Wenn nicht nötig: OK." : w.akt[0] === "i" ? "Eins oben" : ""; return t ? `<p class="hint">${t}</p>` : ""; }
   return w.meld ? `<p class="${w.meld.nein ? "rueck nein" : "hint"}" aria-live="polite">${esc(w.meld.t)}</p>` : "";
 }
 function schSternHtml(w){ return w.fertig ? sternReihe(3, 3 - schSterne(w), schSterne(w)) : sternReihe(3, 0, 0); }
@@ -2896,24 +2936,26 @@ function renderSchrift(el){
     : `<button type="button" class="btn primary" data-t="schpruefen" ${schVoll(w) ? "" : "disabled"}>${SYM.haken}Prüfen</button>`;
   const t = k => `<button type="button" class="btn${k === "ok" ? " ok" : ""}" data-z="${k}" ${w.fertig ? "disabled" : ""} aria-label="${k === "del" ? "Löschen" : k === "ok" ? "Bestätigen" : k}">${k === "del" ? SYM.loeschen : k === "ok" ? SYM.haken + "OK" : k}</button>`;
   el.innerHTML = tKopf(ARTEN.schrift.name + (ueben ? " üben" : ""), `<span class="testnr">Aufgabe ${ueben ? T.rn : T.i + 1 + " von " + T.woerter.length}</span>`)
-    + `<div class="schwrap"><div class="schlinks" id="t-flaeche"><div class="leerflaeche schfl${w.fertig && w.ok && !Object.keys(w.zeigt).length ? " ja" : ""}">${e.waag ? `<div class="schwaag">${esc(e.wort)}</div>` : ""}${schGitter(w)}</div></div>
+    + `<div class="schwrap"><div class="schlinks" id="t-flaeche"><div class="leerflaeche schfl${w.fertig && w.ok && !Object.keys(w.zeigt).length ? " ja" : ""}" style="--sp:${e.n + 1}">${e.waag || e.nur ? `<div class="schwaag">${esc(e.wort)}</div>` : ""}${e.nur ? `<div class="zanzeige schnur${w.fertig ? (w.ok ? " ja" : w.zeigt.nur ? " loes" : " nein") : ""}" aria-live="polite">${schNurText(w)}</div>` : schGitter(w)}</div></div>
       <div class="schrechts">${ueben ? "" : `<div class="sternplatz" id="t-stern">${schSternHtml(w)}</div>`}<div class="ztasten" id="t-hilfen">${["1","2","3","4","5","6","7","8","9","del","0","ok"].map(t).join("")}</div></div></div>
       <div class="schmeld" id="t-unter">${schMeld(w)}</div><div class="los">${knopfU}</div>`;
   T.gerendert = null; schStriche(w);
 }
+function schNurText(w){ return esc(w.eingabe || "") || "&nbsp;"; }
 function startSchrift(ueben){
   return `<section class="panel testwahl spiel schr" data-farbe="mathe"><div class="sp">
-    <div class="einst"><label class="elab" for="t-schstufe">Stufe</label><select id="t-schstufe">${SCHSTUFEN.map((s, i) => `<option value="${i + 1}" ${T.schStufe === i + 1 ? "selected" : ""}>${i + 1} – ${s.name}</option>`).join("")}</select></div>
-    <div class="einst"><span class="elab">Hilfe</span><label class="opt"><input type="checkbox" id="t-schkopf" ${T.schKopf ? "checked" : ""}> H, Z, E über den Spalten</label></div>
+    <div class="einst"><label class="elab" for="t-schstufe">Stufe</label><select id="t-schstufe">${SCHSTUFEN.map((s, i) => `<option value="${i + 1}" ${T.schStufe === i + 1 ? "selected" : ""}>${i + 1} – ${s.name}</option>`).join("")}</select>
+      <div class="schstellen"><label class="elab" for="t-schstellen">Stellen</label><select id="t-schstellen">${[3, 4, 5, 6].map(n => `<option value="${n}" ${T.schStellen === n ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+    <div class="einst"><span class="elab">Hilfe</span><label class="opt"><input type="checkbox" id="t-schkopf" ${T.schKopf && !SCHSTUFEN[T.schStufe - 1].nur ? "checked" : ""} ${SCHSTUFEN[T.schStufe - 1].nur ? "disabled" : ""}> H, Z, E über den Spalten</label></div>
     ${ueben ? "" : `<div class="einst"><label class="elab" for="t-schanz">Anzahl Aufgaben</label><input type="number" id="t-schanz" min="3" max="20" step="1" value="${T.schAnz}" inputmode="numeric"></div>`}</div>
     <div class="los"><button type="button" class="btn primary" data-t="los">${ueben ? PH("Üben") + "Üben starten" : PH("Test") + "Test starten"}</button></div></section>`;
 }
-function schNext(){ const alt = T.woerter[0] && T.woerter[0].e.wort; let e; do e = schAufgabe(T.schStufe); while (e.wort === alt);
+function schNext(){ const alt = T.woerter[0] && T.woerter[0].e.wort; let e; do e = schAufgabe(T.schStufe, T.schStellen); while (e.wort === alt);
   T.woerter = [schNeu(e)]; T.i = 0; T.rn = (T.rn || 0) + 1; T.phase = "rueben"; renderTest(); $("testov").scrollTop = 0; }
 function schTest(es){ T.woerter = es.map(schNeu); T.i = 0; T.phase = "wort"; T.gerendert = null; jokerStart(); renderTest(); $("testov").scrollTop = 0; }
 function schStart(){
   if (T.modus === "ueben"){ T.rn = 0; T.woerter = []; schNext(); return; }
-  const es = [], da = new Set(); while (es.length < T.schAnz){ const e = schAufgabe(T.schStufe); if (da.has(e.wort)) continue; da.add(e.wort); es.push(e); }
+  const es = [], da = new Set(); while (es.length < T.schAnz){ const e = schAufgabe(T.schStufe, T.schStellen); if (da.has(e.wort)) continue; da.add(e.wort); es.push(e); }
   schTest(es);
 }
 function schErgebnis(el){
@@ -2936,11 +2978,11 @@ document.addEventListener("keydown", ev => {
     const w = T.woerter[T.i]; if (!w) return;
     if (/^\d$/.test(ev.key)) zTaste(ev.key);
     else if (ev.key === "Backspace") zTaste("del");
-    else if (/^Arrow/.test(ev.key) && !w.fertig && (w.schreib || T.modus !== "ueben")){ const F = w.schreib ? SCHABF : schFelder(w.e), i = F.indexOf(w.akt) + (ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : -1); if (F[i]) zTaste("s:" + F[i]); }
+    else if (/^Arrow/.test(ev.key) && !w.fertig && !w.e.nur && (w.schreib || T.modus !== "ueben")){ const F = w.schreib ? schAbf(w.e) : schFelder(w.e), i = F.indexOf(w.akt) + (ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : -1); if (F[i]) zTaste("s:" + F[i]); }
     else if (ev.key === "Enter"){ if (document.activeElement && document.activeElement.dataset.t === "abbrechen") return;   // gewählter Knopf „beenden/abbrechen“: Enter drückt ihn
       if (ev.repeat && w.fertig){ ev.preventDefault(); return; }   // Enter gehalten: Rückmeldung bleibt stehen
       const b = document.querySelector(w.fertig ? '[data-t="schnext"],#t-weiter' : '[data-t="schpruefen"]');
-      if (b && !b.disabled && (w.fertig || w.akt === "r2")) b.click(); else zTaste("ok"); }
+      if (b && !b.disabled && (w.fertig || w.akt === "r" + (w.e.n - 1))) b.click(); else zTaste("ok"); }
     else return;
     ev.preventDefault(); return;
   }
@@ -3067,6 +3109,15 @@ $("exportpanel").addEventListener("click", e => {
   else if (b.id === "xp-go"){ exportieren(); return; }
   renderExport();
 });
+/* Bau 4: Ausschnitt (PAKETFELDER.md) – beim Speichern nur für unveränderte Videos behalten, neue aus dem Paket übernehmen; beim Export nur zu mitgeschickten Videos */
+function ausBehalten(eintrag, alt, neu){
+  const a = {};
+  for (const k of ["gebaerde", "fingeralphabet"]) if (eintrag[k] && !(APP === "lehrer" && k === "fingeralphabet")){
+    if (k in neu){ if (neu[k]) a[k] = neu[k]; }
+    else if (alt && alt.ausschnitt && alt.ausschnitt[k] && eintrag[k] === alt[k]) a[k] = alt.ausschnitt[k]; }
+  if (Object.keys(a).length) eintrag.ausschnitt = a; else delete eintrag.ausschnitt;
+}
+function ausMeta(e, meta){ for (const k of ["gebaerde", "fingeralphabet"]) if (e.ausschnitt && e.ausschnitt[k] && meta.dateien[k]) (meta.ausschnitt = meta.ausschnitt || {})[k] = e.ausschnitt[k]; }
 function eintragMeta(e){ // eintrag.json eines Pakets/Backups; lernblock bleibt für ältere App-Fassungen (erster Block)
   const b = bloeckeVon(e);
   return {id:e.id, sammlung:e.sammlung, artikel:e.artikel || "", wort:e.wort, thema:e.thema || "", varianten:e.varianten || [], plural:e.plural || "", wortart:e.wortart || "", kategorie:e.kategorie,
@@ -3081,6 +3132,7 @@ async function paketBlob(auswahl, sammlung, extra){
       const m = medium(e, k);
       if (m){ const name = k + "." + endung(m); zip.file(ordner + "/" + name, m, {binary:true}); meta.dateien[k] = name; }
     });
+    ausMeta(e, meta);
     zip.file(ordner + "/eintrag.json", JSON.stringify(meta, null, 2));
     index.push({id:e.id, wort:e.wort, ordner});
   });
@@ -3145,6 +3197,7 @@ $("import-file").addEventListener("change", async e => {
     showReport("<p><strong>Das ist kein Wörterbuch-Paket.</strong> Bitte eine Zip-Datei wählen, die hier mit „Paket exportieren“ erstellt wurde.</p>", true);
     return;
   }
+  if (APP === "schueler" && paket.sammlung === "fachkraft"){ showReport("<p><strong>Das ist ein Lehrer-Paket.</strong> Es gehört in die Lehrer-App.</p>", true); return; }   // Bau 4 (Freddy 03.12.): Schüler-App nimmt keine Lehrer-Pakete
   const ziel = st.sammlung;   // Sammel-Bau 2: Pakete gehen immer in die Sammlung dieser App (Schüler- und Lehrer-Pakete passen in beide Apps)
   const vorhanden = new Map(st.eintraege.filter(x => x.sammlung === ziel).map(x => [wortKey(x.wort), x]));
   const imPaket = new Set();
@@ -3190,6 +3243,8 @@ $("import-file").addEventListener("change", async e => {
         exportiert: alt ? (alt.exportiert || null) : null
       });
       delete eintrag.erklaerung_video;   // alter Feldname, steckt jetzt in erklaerung_medium
+      const neuA = {}; for (const k in blobs) neuA[k] = ausPruefen(meta.ausschnitt && meta.ausschnitt[k]);   // neues Video: sein Ausschnitt oder keiner
+      ausBehalten(eintrag, alt, neuA);
       await store.put(eintrag);
       if (alt) st.eintraege = st.eintraege.map(x => x.id === alt.id ? eintrag : x);
       else st.eintraege.push(eintrag);
