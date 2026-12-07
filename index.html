@@ -705,7 +705,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .schz{display:grid;grid-template-columns:repeat(var(--sp,4),var(--k))}
 .schnur{display:flex;align-items:center;justify-content:center;line-height:1;margin-inline:auto;min-width:calc(var(--k) * (var(--sp) - 1) * .62);height:var(--k);box-sizing:content-box;padding:0 calc(var(--k) * .3);font-size:calc(var(--k) * .62)}
 .schnur.loes{color:var(--mathe)}
-.schstellen{display:flex;align-items:center;gap:12px}.schstellen select{width:auto;flex:0 0 auto}   /* Bau 4: Stellen in einer Zeile unter der Stufe */
+.schstellen{display:flex;align-items:center;gap:12px}.testwahl.spiel .schstellen select{width:auto;flex:0 0 auto}   /* Bau 4: Stellen in einer Zeile unter der Stufe */
 .schk{position:relative;height:var(--k);border:1px solid var(--karo);display:flex;align-items:center;justify-content:center;font-size:calc(var(--k) * .62);line-height:1}
 .schz.kopf .schk{height:calc(var(--k) * .5);font-size:calc(var(--k) * .34);color:var(--c-leise)}
 .schz.oben .schk{height:calc(var(--k) * .7);font-size:calc(var(--k) * .46)}
@@ -715,6 +715,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .schf{all:unset;box-sizing:border-box;position:absolute;inset:2px;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;border-radius:8px;border:1px dashed var(--c-randaus);color:var(--c-tinte);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .schf:disabled{cursor:default}
 .schf-i:disabled{pointer-events:none}
+.sch.ab .schf-n,.sch.ab .schf-i,.sch.ab .schf-u{visibility:hidden}   /* Stufe 7, beim Abschreiben: Hilfsfelder unsichtbar und nicht antippbar, der Platz bleibt (Freddy 07.12.) */
 .schf.voll{border-color:transparent}
 .schf.ja{color:var(--c-richtig)}.schf.loes{color:var(--mathe);text-decoration:underline}
 .schf.nein{border:2px solid var(--c-rot);color:var(--c-rot);background:var(--warn-soft)}
@@ -2909,7 +2910,7 @@ function schGitter(w){
   const zb = zei("zahl b", [`<div class="schk"><span class="ziff">${RZ[e.rop]}</span></div>`].concat(sp.map(c => `<div class="schk">${ziff("b", e.b, c)}</div>`)));
   const ue = plus && e.merk ? zei("ueb", [leer].concat(sp.map(c => `<div class="schk">${c > 0 ? schFeld(w, "u" + c) : ""}</div>`))) : "";
   const er = zei("zahl erg", [leer].concat(sp.map(c => `<div class="schk">${schFeld(w, "r" + c)}</div>`)));
-  return `<div class="sch" role="group" aria-label="${esc(e.wort)}">${kopf}${oben}${za}${zb}${ue}${er}</div>`;
+  return `<div class="sch${w.schreib ? " ab" : ""}" role="group" aria-label="${esc(e.wort)}">${kopf}${oben}${za}${zb}${ue}${er}</div>`;
 }
 function schAnzeige(w){   // nur die Anzeige ändern – Knöpfe bleiben stehen (iPad: kein Tipp geht verloren)
   const G = document.querySelector(w.e.nur ? "#t-flaeche .schnur" : "#t-flaeche .sch"); if (!G){ renderTest(); return; }
@@ -2917,6 +2918,7 @@ function schAnzeige(w){   // nur die Anzeige ändern – Knöpfe bleiben stehen 
     const kl = schFeldKlasse(w, f) + (wo ? " wo-" + wo : ""); if (b.className !== kl) b.className = kl;
     const s = b.firstChild; if (s.textContent !== schText(w, f)) s.textContent = schText(w, f);
     b.setAttribute("aria-label", schAria(w, f)); if (wo){ b.hidden = !schIKlasse(w, schSpalte(f), wo); b.disabled = schGesperrt(w, f); } });
+  G.classList.toggle("ab", !!w.schreib);
   schStriche(w);
   $("t-unter").innerHTML = schMeld(w); if (T.modus !== "ueben") $("t-stern").innerHTML = schSternHtml(w);
   const p = document.querySelector('[data-t="schpruefen"]'); if (p) p.disabled = !schVoll(w);
